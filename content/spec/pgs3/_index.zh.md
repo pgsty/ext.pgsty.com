@@ -1,5 +1,5 @@
 ---
-title: "PGS3 工程规格"
+title: "pgs3 规格"
 description: "从系统设计和决策记录入手，按需查阅存储、接口及发布验收。实测结果标明了环境和未通过的指标。"
 weight: 20
 icon: "fa-solid fa-box-archive"

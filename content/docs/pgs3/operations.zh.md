@@ -1,17 +1,53 @@
 ---
-title: "端点运维"
-description: "每个数据库配置一个端点，流量通过前置 TLS 代理接入。开放写入前检查 worker 身份、备份恢复与实际签名请求。"
+title: "部署与运维"
+linkTitle: "部署与运维"
+description: "配置 pgs3 随 PostgreSQL 常驻自启、通过 Nginx 终结 TLS、路由主备流量、执行物理备份恢复与升级，以及源码和容器构建方法。"
 weight: 40
 icon: fa-solid fa-screwdriver-wrench
 ---
 
-## 部署与预检 {#preflight}
+每个 `pgs3` 端点服务一个 Linux PostgreSQL 数据库，并在本地 `SO_REUSEPORT` 端口上提供纯 HTTP 服务。请把它当作数据库内置服务来运维：在反向代理层终结 TLS，为工作进程和 WAL 留足余量，并用 PostgreSQL 物理备份恢复对象数据。
 
-记录 PG 小版本和扩展包版本，给 launcher、HTTP、GC 和其他扩展预留 worker。核对 Linux SO_REUSEPORT、空闲端口、服务角色、目标数据库、WAL 与磁盘容量、代理上限及备份加密。先绑定回环地址，再选择[启动模式](/zh/docs/pgs3/installation/)。
+吞吐对比图表与容量边界请查阅[性能参考与边界](/zh/docs/pgs3/performance/)。
 
-## nginx 终止 TLS {#proxy}
+## 1. 生产常驻启动 {#automatic}
 
-替换服务域名与证书路径。保留含端口的 Host、原始路径、查询串和签名头，proxy_pass 后不带 URI。按实测容量设置上传上限与超时。
+<a id="preflight"></a>
+
+`SELECT pgs3.start()` 适合临时试用；生产环境应通过 `shared_preload_libraries` 注册静态启动器，使 HTTP 工作池随数据库自动拉起。
+
+1. 在 `postgresql.conf` 中添加配置（如已有其他预加载库请追加）：
+
+   ```conf
+   shared_preload_libraries = 'pgs3'
+   pgs3.enabled = on
+   pgs3.target_database = 'appdb'
+   pgs3.listen_addr = '127.0.0.1'
+   pgs3.port = 9000
+   pgs3.workers = 4
+   max_worker_processes = 16
+   ```
+
+2. 合理预留 `max_worker_processes`：至少覆盖 launcher（1）、GC（1）、`pgs3.workers`、并行查询工作进程以及其他预加载扩展。
+3. 在 `pgs3.target_database` 中执行 `CREATE EXTENSION IF NOT EXISTS pgs3;`（若分两步初始化，可先保持 `pgs3.enabled = off` 装好扩展，再改为 `on` 并重启）。
+4. 重启 PostgreSQL，待工作池进入 `running` 状态后再放开外部流量：
+
+   ```sql
+   SELECT worker_kind, desired, status, count(*)
+   FROM pgs3.worker_state
+   GROUP BY 1, 2, 3
+   ORDER BY 1, 2, 3;
+   ```
+{.steps}
+
+## 2. 使用 Nginx 终结 TLS {#proxy}
+
+`pgs3` 本身不处理 TLS。建议让 `pgs3.listen_addr` 仅监听回环地址 `127.0.0.1`，由 Nginx 对外提供 HTTPS。
+
+确保 SigV4 签名通过反代必须满足三条规则：
+- 完整透传原始 `Host` 头（包含非默认端口，即 `$http_host`）。
+- `proxy_pass` 末尾**不要带 URI 路径或斜杠**，避免 Nginx 改写或规范化已签名的原始路径。
+- 关闭请求与响应缓冲，防止大文件上传和范围下载在代理层堆积超时。
 
 ```nginx
 upstream pgs3_backend {
@@ -26,11 +62,12 @@ server {
     ssl_certificate     /etc/nginx/tls/s3.crt;
     ssl_certificate_key /etc/nginx/tls/s3.key;
 
-    client_max_body_size 0;
+    # 按实测内存与 WAL 预算限制单次上传体积
+    client_max_body_size 100m;
     client_body_timeout 300s;
 
     location / {
-        # No URI component on proxy_pass: retain the original request URI.
+        # proxy_pass 不加路径后缀，原样保留签名 URI
         proxy_pass http://pgs3_backend;
         proxy_http_version 1.1;
         proxy_set_header Host $http_host;
@@ -43,31 +80,99 @@ server {
 }
 ```
 
-## 主备路由 {#routing}
+## 3. 主备路由与高可用 {#routing}
 
-写请求和写后即读走主库。路由检查结合 pg_is_in_recovery()、worker 状态与已签名的读取。备库写返回 503 ServiceUnavailable；重试有版本语义的写入前先确认是否已提交，配合 ETag 或 If-None-Match。故障切换时先隔离旧主库。
+<a id="standby"></a>
 
-## 备份与恢复 {#backup}
+- **所有写请求和强一致读后写流量必须路由到主库**：热备库会直接以 `503 ServiceUnavailable` 拒绝写入。
+- **备库读取属于最终一致**：受流复制延迟影响，备库可能读到旧版本，恢复冲突也可能取消长读取。备库处于只读恢复状态时，依赖写表的请求指标不会落盘。
+- **健康探针**：综合检查 `SELECT NOT pg_is_in_recovery()`、`pgs3.worker_state` 中期望 HTTP 工作进程是否处于 `running`，以及一次真实的签名读（如 `HeadBucket`）。
+- **安全重试**：对版本敏感的写操作在超时重试前，先确认上次请求是否已提交，或使用 `If-None-Match: *` / `If-Match: "<etag>"` 条件保护。主备切换时先隔离旧主库再恢复写入。
 
-使用覆盖全部表空间的物理基础备份与 WAL/PITR，并保护可还原密钥。恢复后先关闭流量，核对库文件与目录版本、引用计数和未完成上传，抽验内联及分块对象摘要，复查租户权限、停用被 PITR 恢复的旧凭据。对象状态的逻辑备份恢复和逻辑复制尚无受支持的恢复流程。
+## 4. 备份、PITR 与恢复验真 {#backup}
 
-## 监控、清理与膨胀 {#monitor}
+使用 PostgreSQL **物理基础备份**（包含所有表空间）配合 **WAL 归档 / PITR**，可将业务表、对象载荷、历史版本和访问凭据恢复到完全一致的时间点。
+
+> [!CAUTION]
+> SigV4 验签要求在 `pgs3.credential` 中保存可还原的密钥，因此物理备份和 WAL 归档必须加密并严格控制访问权限。`pg_dump` 逻辑导出和逻辑复制均不支持完整恢复 `pgs3` 对象状态。
+
+备份恢复完成后，先保持对外断流，完成以下验真清单再放开流量：
+
+1. 确认 `pgs3.extension_version()` 与当前安装的动态库版本一致。
+2. 检查未完成上传和引用计数，抽样校验内联与分块对象的内容哈希。
+3. 执行一次端到端的签名读写测试，并复核跨租户隔离效果。
+4. 禁用或轮换因 PITR 回档而“复活”的已吊销密钥。
+{.steps}
+
+## 5. 监控与排障 {#monitor}
+
+<a id="changes"></a>
+<a id="incidents"></a>
+
+在数据库中直接查看工作进程状态和汇总指标：
 
 ```sql
-SELECT worker_kind,desired,status,count(*) FROM pgs3.worker_state GROUP BY 1,2,3;
+SELECT worker_kind, desired, status, count(*)
+FROM pgs3.worker_state
+GROUP BY 1, 2, 3;
+
 TABLE pgs3.stats;
 ```
 
-关注期望与运行 worker 的差距、错误、时延、在途请求、字节数、上传租约与 GC 积压。指标定期刷出，备库可能无指标。检查分区、TOAST、死元组、检查点、WAL 和重放延迟。保持 autovacuum 开启，大批量写入或分叉后 ANALYZE。LISTEN pgs3 只发操作类别；需要重放的订阅者应自行持久化授权可见的事件。
+重点关注期望与实际运行的工作进程数、错误数、延迟分桶、在途请求数、传输字节数、未完成上传滞留时长以及 GC 积压（计数器按周期刷新）。在数据库层同时监控死元组、`pgs3.chunk` 分区、TOAST 膨胀、检查点、WAL 速率与复制延迟；保持 `autovacuum` 开启，并在大批量导入或大桶分叉后执行 `ANALYZE`。
 
-## 配置变更与停机 {#changes}
+> [!NOTE]
+> `LISTEN pgs3` 通知仅携带操作类型，不含对象载荷，也不提供持久化重放。需要可靠事件消费的业务请另行落表或接入消息队列。
 
-每次调整一项，重载后核对实际监听地址、配置代次和签名请求。重新绑定失败时旧端口可能仍在服务。先排空流量，再调用 pgs3.stop() 停止动态池；实例关闭也会结束 worker。见[重载与重启](/zh/docs/pgs3/reference/configuration/#reload)。
+### 变更配置
 
-## 故障处置 {#incidents}
+每次只改一项 GUC，执行 `SELECT pg_reload_conf()` 后核对 `pgs3.worker_state` 中的实际监听地址与进程代数，再发一次真实签名请求验证。端口绑定失败时旧监听可能仍在运行。调用 `pgs3.stop()` 或重启实例前请先摘除上游流量。配置重载与重启差异见[参考手册](/zh/docs/pgs3/reference/#reload)。
 
-端口可连而请求失败，检查 worker 状态、目标库和角色授权。经代理后签名出错，核对 Host、原始 URI、时钟和区域。待处理上传积压时先查租约与 GC。怀疑引用计数损坏则暂停写入和 GC，保留备份并核对版本、分块和区间引用。worker 异常后检查日志，验证已提交对象可读、租户隔离有效后恢复流量。
+### 常见故障速查
 
-## 升级、回滚与验收 {#upgrade}
+| 现象 | 排查重点 |
+| --- | --- |
+| TCP 能通，但 HTTP 返回 `403` / `500` | 检查 `pgs3.worker_state`、`pgs3.target_database`，核实 `pgs3.server_role` 属性和授权是否偏离（发现偏离时 launcher 会主动停止 HTTP 监听）。 |
+| 经过 Nginx 后报 `SignatureDoesNotMatch` | 核对透传的 `Host`（含端口）、原始 URI（`proxy_pass` 不能带路径）、时钟偏差（≤ 15 分钟）、路径式寻址以及 `us-east-1` 区域。 |
+| `pgs3.upload` 中挂起上传长期不消 | 检查 5 分钟租约与 24 小时保留期，并确认 `pgs3.worker_state` 中 `gc` 进程处于 `running`。 |
+| 写请求返回 `503 ServiceUnavailable` | 请求落到了只读备库，检查代理路由是否指向主库。 |
+| 请求返回 `503 SlowDown` | 语句触发了 `pgs3.statement_timeout_ms`，排查锁争用或磁盘检查点抖动。 |
 
-升级前取得可恢复的物理备份，安排停机窗口，按[升级流程](/zh/docs/pgs3/installation/#upgrade)更新各数据库。回滚采用与软件版本兼容的物理恢复点。接回生产客户端前验证读写、列表、租户隔离、备份可恢复性与负载性能。[验收记录](/zh/spec/pgs3/acceptance/) · [性能报告](/zh/spec/pgs3/perf/)。
+## 6. 版本升级与回滚 {#upgrade}
+
+`0.1.0` 和 `0.1.1` 均支持原地升级至 `0.1.2`：
+
+1. 先做一次可验证的物理备份，并摘除 S3 外部流量。
+2. 安装匹配当前 PostgreSQL 版本的最新 `pgs3` 软件包，重启 PostgreSQL 实例。
+3. 在每个安装了 `pgs3` 的数据库中执行目录升级：
+
+   ```sql
+   ALTER EXTENSION pgs3 UPDATE TO '0.1.2';
+   SELECT pgs3.extension_version();
+   ```
+
+4. 验证列举、读写与租户隔离正常后再恢复业务流量。如需回滚，请恢复第 1 步的物理备份。
+{.steps}
+
+## 7. 源码与容器构建 {#source}
+
+如果目标系统暂无现成包，或想在本地容器里快速验证，可直接从发布标签构建：
+
+```bash
+git clone --branch v0.1.2 --depth 1 https://github.com/pgsty/pgs3.git
+cd pgs3
+make image PG_MAJOR=17
+```
+
+这会构建本地镜像 `pgs3-test:pg17`，可用以下命令拉起临时容器（55432 为数据库端口，9000 为 S3 端口）：
+
+```bash
+docker run -d --name pgs3-demo \
+  -e POSTGRES_PASSWORD=postgres \
+  -p 127.0.0.1:55432:5432 \
+  -p 127.0.0.1:9000:9000 \
+  pgs3-test:pg17 \
+  postgres -c max_worker_processes=16 -c pgs3.listen_addr=0.0.0.0 -c pgs3.workers=2
+```
+
+原生 Linux 编译需要 Rust ≥ 1.99.1、PostgreSQL 服务端头文件和 `cargo-pgrx` 0.20.1；执行 `make package PG_MAJOR=17` 后将产物安装至 PostgreSQL 对应目录。使用 PG17.12 或 PG18.7 头文件编译的包，要求服务端小版本不低于对应版本。

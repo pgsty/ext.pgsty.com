@@ -17,7 +17,7 @@ source_link: "https://github.com/pgsty/pgs3/blob/v0.1.2/docs/pitfalls.md"
 - 捕获 Rust panic 只是第一步。借用 PostgreSQL 状态时发生 panic，当前事务可能已中止；需回滚并安全结束请求。
 - 注册动态工作进程与进程就绪是两个异步事件。`start()` 应在有时限的就绪握手完成后才返回成功，启动不完整则清理已创建的进程。
 - 使用 `SO_REUSEPORT` 时，一个进程绑定失败，其余进程仍可能继续服务。工作池应公开期望数量和实际就绪数量，并停止未完整启动的池。
-- 预加载的启动进程没有隐含的当前数据库。按 [`pgs3.target_database`](/zh/docs/pgs3/reference/configuration/#settings) 选库并核对该库是否安装扩展。
+- 预加载的启动进程没有隐含的当前数据库。按 [`pgs3.target_database`](/zh/docs/pgs3/reference/#settings) 选库并核对该库是否安装扩展。
 - 信号处理函数只设置标志或 latch。解析 GUC 字符串、复杂日志、内存分配、组织套接字关闭顺序及调用 SPI 都应放到常规执行路径。
 - 请求体读取、SPI、套接字写、DNS 查询及关停排空都需有界，避免无限阻塞事件循环。必须通过五秒内完成 `pg_ctl stop` 的测试。
 - 在 Docker Engine 29.4.1 上运行 PostgreSQL 17.10 时，即使目标正常退出，直接执行 `docker exec --user postgres ... pg_ctl stop -m fast -t 5` 也可能返回 137：容器 PID 1 退出会销毁 PID 命名空间，同时终止尚在等待的 exec 进程。外层测试超时应使用 SIGTERM，返回 124；判定正常关闭还需核对目标退出码为零、耗时低于五秒，并同时看到新的快速关停请求和正常关闭日志。
@@ -97,7 +97,7 @@ source_link: "https://github.com/pgsty/pgs3/blob/v0.1.2/docs/pitfalls.md"
 ## 扩展升级与服务角色权限变化 {#extension-upgrades-and-service-role-drift}
 
 - 新的安装 SQL 不能代替升级路径。应为冻结的 0.1.0 样本保留校验和，随包提供 `pgs3--0.1.0--0.1.1.sql`，并对照 `ALTER EXTENSION` 后的目录与直接安装 0.1.1 的目录。旧安装样本仅用于测试，不能当作当前包支持全新安装 0.1.0 的依据。
-- 运行时授权应针对配置的 [`pgs3.server_role`](/zh/docs/pgs3/reference/configuration/#settings)，不能写死 `pgs3_server`。自定义角色须 NOLOGIN、NOINHERIT、无特权、无入向成员，对租户只有 SET 成员资格。若属性、成员或必要 ACL 发生偏离，启动进程须停止已经运行的 HTTP 监听，仅拒绝新进程不足以保护现有端点。
+- 运行时授权应针对配置的 [`pgs3.server_role`](/zh/docs/pgs3/reference/#settings)，不能写死 `pgs3_server`。自定义角色须 NOLOGIN、NOINHERIT、无特权、无入向成员，对租户只有 SET 成员资格。若属性、成员或必要 ACL 发生偏离，启动进程须停止已经运行的 HTTP 监听，仅拒绝新进程不足以保护现有端点。
 
 ## PostgreSQL 存储 {#postgresql-storage}
 

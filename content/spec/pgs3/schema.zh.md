@@ -207,7 +207,7 @@ credential ── 将 access_key 映射到 PostgreSQL 角色名（无指向载�
 
 表所有者和 SECURITY DEFINER 函数可绕过普通 RLS。负责维持不变量的 API 由扩展所有者持有，固定 `search_path`，从 `SET LOCAL ROLE` 或会话状态取得操作角色并再次检查成员关系。PUBLIC 有模式 USAGE 以调用获准的 API，不能获得辅助函数或表权限。只有授权最小化且所有 SECURITY DEFINER 入口执行一致检查时，才能对非所有者保持默认拒绝。最终授权目录和双租户测试都是必要证据。初版租户语义函数保留 EXECUTE PUBLIC，因此能连接数据库的角色可创建自己的桶；安装收尾 SQL 会单独撤销 PUBLIC 对 `pgs3.start()` 和 `stop()` 的权限。
 
-服务角色的例外有明确边界。安装和升级 SQL 会动态授予配置的 [`pgs3.server_role`](/zh/docs/pgs3/reference/configuration/#settings) 必要的 CONNECT、模式 USAGE、凭证 SELECT，以及工作进程状态、指标、身份绑定和封存上传辅助函数的 EXECUTE。角色必须 NOLOGIN、NOINHERIT、无特权及入向成员，对租户只能持有 SET 成员资格。启动进程协调时检查角色属性和必要 ACL；发现偏离即停止现有 HTTP 监听，在条件恢复前不启动替补。
+服务角色的例外有明确边界。安装和升级 SQL 会动态授予配置的 [`pgs3.server_role`](/zh/docs/pgs3/reference/#settings) 必要的 CONNECT、模式 USAGE、凭证 SELECT，以及工作进程状态、指标、身份绑定和封存上传辅助函数的 EXECUTE。角色必须 NOLOGIN、NOINHERIT、无特权及入向成员，对租户只能持有 SET 成员资格。启动进程协调时检查角色属性和必要 ACL；发现偏离即停止现有 HTTP 监听，在条件恢复前不启动替补。
 
 ## 不变量与负责落实的层次 {#invariants-and-who-enforces-them}
 

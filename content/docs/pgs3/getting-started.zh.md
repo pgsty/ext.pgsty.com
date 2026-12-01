@@ -1,107 +1,124 @@
 ---
-title: "写入并取回第一个对象版本"
-description: "这套示例会创建租户并手动启动 HTTP worker，演示对象覆盖、删除后如何取回初版。请在已安装 pgs3 文件的 Linux 临时库上执行。"
+title: "快速上手 pgs3"
+linkTitle: "快速上手"
+description: "三分钟安装并启动 pgs3 本地 S3 端点，用 mc（MinIO 客户端）跑通建桶、上传、覆盖、删除与历史版本找回。"
 weight: 10
 icon: fa-solid fa-rocket
+aliases:
+  - /zh/docs/pgs3/installation/
 ---
 
-## 准备临时数据库 {#prepare}
+## 1. 安装 pgs3 {#packages}
 
-可按[安装指南](/zh/docs/pgs3/installation/)装包或构建带扩展的镜像。以下命令在能用回环地址访问服务的同一个 shell 中连续运行，psql 连接演示库的管理员账号；容器方案见下节。留出 9000 端口以及 launcher、HTTP、GC 的 worker 名额，准备 AWS CLI v2 和 OpenSSL。
+在 Linux PostgreSQL 17–19 实例上安装扩展包（PG16 为尽力支持，各系统包覆盖见[下载矩阵](/zh/download/#pgs3)）：
 
 ```bash
-export PGS3_ENDPOINT=http://127.0.0.1:9000
-export AWS_DEFAULT_REGION=us-east-1 AWS_PAGER=''
-export AWS_ACCESS_KEY_ID=PGS3DEMOACCESS01
-export AWS_SECRET_ACCESS_KEY="$(openssl rand -hex 32)"
-export PGS3_BUCKET="ext-demo-$(date +%s)"
-work=$(mktemp -d "${TMPDIR:-/tmp}/pgs3-demo.XXXXXXXX")
-export AWS_CONFIG_FILE="$work/aws-config"
-aws configure set default.s3.addressing_style path
-aws configure set default.s3.multipart_threshold 8MB
+pig repo add pgsql -u
+pig ext add pgs3
 ```
 
-## 启动独立的 PostgreSQL 实例 {#container}
+如需从源码编译或拉起体验 Docker 镜像，见[部署与运维：源码与容器构建](/zh/docs/pgs3/operations/#source)。
 
-使用安装页构建的镜像时，在宿主机 shell 执行以下命令。已有专用演示库时，可沿用该库连接参数并跳过容器。
+## 2. 启用扩展并启动本地服务 {#start}
 
-```bash
-export PGHOST=127.0.0.1 PGPORT=55432 PGDATABASE=postgres PGUSER=postgres
-export PGPASSWORD="$(openssl rand -hex 24)"
-docker run -d --name pgs3-site-demo -e POSTGRES_PASSWORD="$PGPASSWORD" \
-  -p 127.0.0.1:55432:5432 -p 127.0.0.1:9000:9000 \
-  "${PGS3_IMAGE:-pgs3-test:pg17}" postgres -c max_worker_processes=16 \
-  -c pgs3.listen_addr=0.0.0.0 -c pgs3.workers=2
-for attempt in $(seq 1 60); do
-  pg_isready -q && break
-  sleep 1
-done
-psql -XAtc 'SELECT version()'
-```
+<a id="manual"></a>
+<a id="automatic"></a>
 
-## 创建租户并启动 worker {#start}
+以管理员身份连接数据库，创建一个无特权租户角色并绑定 S3 密钥，然后调用 `pgs3.start()` 拉起本地 HTTP 服务：
 
-```bash
-psql -X -v ON_ERROR_STOP=1 <<'SQL'
-\getenv demo_secret AWS_SECRET_ACCESS_KEY
-\getenv demo_key AWS_ACCESS_KEY_ID
-CREATE EXTENSION pgs3;
-CREATE ROLE pgs3_demo NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-SELECT pgs3.create_credential(:'demo_key', :'demo_secret', 'pgs3_demo');
+```sql
+CREATE EXTENSION IF NOT EXISTS pgs3;
+
+CREATE ROLE pgs3_demo NOLOGIN NOINHERIT
+    NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+
+SELECT pgs3.create_credential('PGS3DEMOKEY01', 'change-me-in-production-secret', 'pgs3_demo');
 SELECT pgs3.start();
-SQL
-ready=0
-for attempt in $(seq 1 30); do
-  ready=$(psql -XAtc "SELECT count(*) FROM pgs3.worker_state
-    WHERE worker_kind='http' AND desired AND status='running'")
-  [ "$ready" -gt 0 ] && break
-  sleep 1
-done
-test "$ready" -gt 0
-psql -X -c 'TABLE pgs3.stats'
 ```
 
-确认有期望运行的 HTTP worker 进入 running，再发起对象请求。psql 能连上、端口已监听或 start 返回真都不足以验证对象服务。
+确认 HTTP 工作进程已开始在 `127.0.0.1:9000` 监听：
 
-## 建桶、写入与校验 {#object}
+```sql
+SELECT worker_kind, status, listen_addr, port
+FROM pgs3.worker_state
+ORDER BY worker_kind;
+```
+
+```text
+ worker_kind | status  | listen_addr | port
+-------------+---------+-------------+------
+ gc          | running |             |
+ http        | running | 127.0.0.1   | 9000
+ http        | running | 127.0.0.1   | 9000
+ launcher    | running |             |
+```
+
+`pgs3.start()` 针对当前数据库启动动态工作池，无需修改 `postgresql.conf`。生产环境随实例自启请配置[常驻自动启动](/zh/docs/pgs3/operations/#automatic)。
+
+## 3. 用 mc 读写并找回历史版本 {#mc}
+
+使用 MinIO 客户端 `mc`（部分 Linux 发行版或 Pigsty 软件包中为 `mcli`）接入本地端点，务必加上 `--api S3v4 --path on` 开启路径式寻址：
+
+1. 注册别名并建桶：
+
+   ```bash
+   mc alias set pgs3 http://127.0.0.1:9000 PGS3DEMOKEY01 change-me-in-production-secret --api S3v4 --path on
+   mc mb pgs3/demo
+   ```
+
+2. 上传文件并读取验证：
+
+   ```bash
+   printf 'v1: hello pgs3\n' > hello.txt
+   mc cp hello.txt pgs3/demo/notes/hello.txt
+   mc cat pgs3/demo/notes/hello.txt
+   ```
+
+   ```text
+   v1: hello pgs3
+   ```
+
+3. 覆盖写入再执行普通删除——`pgs3` 永久开启版本控制，普通删除只会写入删除标记，不会丢失历史版本：
+
+   ```bash
+   printf 'v2: updated\n' > hello.txt
+   mc cp hello.txt pgs3/demo/notes/hello.txt
+   mc rm pgs3/demo/notes/hello.txt
+   mc ls --versions pgs3/demo/notes/hello.txt
+   ```
+
+   ```text
+   [2026-12-01 04:01:12 UTC]     0B 3 DEL v3 notes/hello.txt
+   [2026-12-01 04:01:08 UTC]    12B 2 PUT v2 notes/hello.txt
+   [2026-12-01 04:01:02 UTC]    15B 1 PUT v1 notes/hello.txt
+   ```
+
+4. 指定版本号（`1`）取回最初上传的内容：
+
+   ```bash
+   mc cat --version-id 1 pgs3/demo/notes/hello.txt
+   ```
+
+   ```text
+   v1: hello pgs3
+   ```
+{.steps}
+
+## 4. 清理演示环境 {#cleanup}
+
+<a id="upgrade"></a>
+
+测试结束后停止工作池并移除临时别名：
 
 ```bash
-s3api() { aws --endpoint-url "$PGS3_ENDPOINT" s3api "$@"; }
-s3api create-bucket --bucket "$PGS3_BUCKET"
-printf 'first revision\n' > "$work/first"
-v1=$(s3api put-object --bucket "$PGS3_BUCKET" --key notes/hello --body "$work/first" \
-  --content-type text/plain --metadata stage=demo --query VersionId --output text)
-s3api head-object --bucket "$PGS3_BUCKET" --key notes/hello
-s3api list-objects-v2 --bucket "$PGS3_BUCKET" --prefix notes/
-s3api get-object --bucket "$PGS3_BUCKET" --key notes/hello "$work/download"
-cmp "$work/first" "$work/download"
-mkdir "$work/input"
-cp "$work/first" "$work/input/sample"
-aws --endpoint-url "$PGS3_ENDPOINT" s3 sync "$work/input" "s3://$PGS3_BUCKET/input/"
-aws --endpoint-url "$PGS3_ENDPOINT" s3 ls "s3://$PGS3_BUCKET/input/" --recursive
+psql -c 'SELECT pgs3.stop()'
+mc alias rm pgs3
+rm -f hello.txt
 ```
 
-## 取回初版 {#history}
+## 下一步 {#next}
 
-```bash
-printf 'second revision\n' > "$work/second"
-s3api put-object --bucket "$PGS3_BUCKET" --key notes/hello --body "$work/second"
-s3api list-object-versions --bucket "$PGS3_BUCKET" --prefix notes/hello
-s3api delete-object --bucket "$PGS3_BUCKET" --key notes/hello
-s3api get-object --bucket "$PGS3_BUCKET" --key notes/hello --version-id "$v1" "$work/history"
-cmp "$work/first" "$work/history"
-```
-
-不带版本号删除只会产生删除标记。通过先前记录的 VersionId 仍能读取初版；指定版本号删除会永久移除该版本。
-
-## 停止演示 {#cleanup}
-
-```bash
-psql -X -v ON_ERROR_STOP=1 -c 'SELECT pgs3.stop()'
-rm -r "$work"
-unset AWS_SECRET_ACCESS_KEY AWS_ACCESS_KEY_ID AWS_CONFIG_FILE
-```
-
-若按上文创建了容器，运行 `docker rm -fv pgs3-site-demo` 释放演示数据卷，然后 unset PGPASSWORD。
-
-结束后释放演示库或容器及其匿名卷。请求失败时，依次核对端点、时钟、路径式寻址、凭据状态及 worker 状态。其他客户端见[使用指南](/zh/docs/pgs3/usage/clients/)。
+- [客户端接入指南](/zh/docs/pgs3/clients/) — 查看 `mc`、`rclone`、Python（`boto3`）、DuckDB（`httpfs`）和 `s3fs` 的完整用法。
+- [SQL、版本控制与多租户](/zh/docs/pgs3/workflows/) — 学习同事务写入、SQL 恢复旧版本、桶分叉以及多租户隔离。
+- [部署与运维](/zh/docs/pgs3/operations/) — 常驻自动启动、Nginx TLS 代理、主备路由、备份升级与源码构建。
+- [性能参考与边界](/zh/docs/pgs3/performance/) — 与同机 MinIO 的实测对比图表及容量边界。

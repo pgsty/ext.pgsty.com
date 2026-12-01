@@ -10,7 +10,7 @@ source_link: "https://github.com/pgsty/pgs3/blob/v0.1.2/docs/design.md"
 
 ## 文档范围与实现状态 {#document-status}
 
-本文记录最终设计目标。部署前，应对照当前发布包的 SQL、Rust 实现、软件包和测试产物逐项确认。功能验收大多已通过；性能指标 12、13、16 未通过，第 14 项已在默认 4 MiB 分块的最终测试中通过。实现差距见[已知限制](/zh/docs/pgs3/limits/)，设计取舍和冲突见[架构决策记录](/zh/spec/pgs3/decisions/)。
+本文记录最终设计目标。部署前，应对照当前发布包的 SQL、Rust 实现、软件包和测试产物逐项确认。功能验收大多已通过；性能指标 12、13、16 未通过，第 14 项已在默认 4 MiB 分块的最终测试中通过。实现差距见[已知限制](/zh/docs/pgs3/performance/#limits)，设计取舍和冲突见[架构决策记录](/zh/spec/pgs3/decisions/)。
 
 ## 设计目标 {#purpose}
 
@@ -50,7 +50,7 @@ S3 客户端
 
 `CREATE EXTENSION pgs3` 在当前数据库中安装 `pgs3` 模式和 SQL API。当前目录版本为 0.1.2，软件包带有完成 0.1.0 → 0.1.1 → 0.1.2 升级的两份脚本。升级测试从固定的 0.1.0 安装样本开始，并校验其摘要。`pgs3.extension_version()` 读取 `pg_extension.extversion`，即使新动态库已就位，只要尚未执行 `ALTER EXTENSION`，返回值仍反映数据库的实际目录版本。启动方式有两种。
 
-- 预加载启动：将 `pgs3` 加入 `shared_preload_libraries`，设置 `pgs3.enabled=on` 并配置 [`pgs3.target_database`](/zh/docs/pgs3/reference/configuration/#settings)。数据库启动后，由启动进程创建工作池。
+- 预加载启动：将 `pgs3` 加入 `shared_preload_libraries`，设置 `pgs3.enabled=on` 并配置 [`pgs3.target_database`](/zh/docs/pgs3/reference/#settings)。数据库启动后，由启动进程创建工作池。
 - 手动启动：`SELECT pgs3.start()` 为调用方当前数据库创建动态工作进程，`SELECT pgs3.stop()` 结束这个池。
 
 每个 HTTP 工作进程都是 PostgreSQL 后台进程，以专用的非超级用户服务角色连接目标库。各进程使用 `SO_REUSEPORT` 绑定同一地址与端口，一个端点只服务一个数据库。
@@ -98,7 +98,7 @@ HTTP 层应把前置条件交给持有写锁的 SQL 函数验证，避免在适�
 
 符合条件的定长 PutObject 若不超过 `min(pgs3.inline_threshold, 64 KiB)`，可以走 D026 的直接写入路径。请求开始时即固定上限，最多缓冲并校验这些字节，随后只调用一次原子的 `pgs3.put`；读取请求体期间不持有数据库事务。长度未知或过大的请求体、`Expect: 100-continue`、HTTP 分块传输及 aws-chunked 均走分阶段路径。直接 PUT 在访问目标前校验请求体，因此校验和错误与目标不存在或不可访问的返回顺序可能与分阶段 PUT 不同，授权与可见性保持一致。
 
-大请求不能在整个网络传输期间持有事务。每个已接受的请求建立一条待完成上传记录，并在开始时固定 [`pgs3.chunk_size`](/zh/docs/pgs3/reference/configuration/#settings)。
+大请求不能在整个网络传输期间持有事务。每个已接受的请求建立一条待完成上传记录，并在开始时固定 [`pgs3.chunk_size`](/zh/docs/pgs3/reference/#settings)。
 
 1. `begin_upload` 创建上传标识，记录摘要状态、已声明的约束、所有者、过期时间和目标元数据。
 2. 分块调用各自使用独立事务持久化完整数据块，并向工作进程返回每块规范数据的 `(blob_id,size)`。
@@ -150,7 +150,7 @@ V1 marker 与 V2 续传状态均保留字节序。设计要求 V2 令牌不透�
 
 `pgs3.credential` 将访问密钥映射为可还原的秘密密钥和 PG 角色。只有服务角色可读取秘密密钥。验签后事务执行 `SET LOCAL ROLE`。表撤销 PUBLIC 权限，采用默认拒绝的 RLS，结合桶所有者或成员身份以及显式授权判断访问权限。
 
-安装和升级 SQL 动态解析自定义 [`pgs3.server_role`](/zh/docs/pgs3/reference/configuration/#settings)，仅授予必要的 CONNECT、模式、表及辅助函数权限。该角色须为 NOLOGIN、NOINHERIT，无特权、无入向成员，对租户角色只能持有 SET 权限。启动进程协调工作池时会复查角色属性、成员关系和授权；一旦发现偏离即停止现有 HTTP 监听并阻止替补进程启动。
+安装和升级 SQL 动态解析自定义 [`pgs3.server_role`](/zh/docs/pgs3/reference/#settings)，仅授予必要的 CONNECT、模式、表及辅助函数权限。该角色须为 NOLOGIN、NOINHERIT，无特权、无入向成员，对租户角色只能持有 SET 权限。启动进程协调工作池时会复查角色属性、成员关系和授权；一旦发现偏离即停止现有 HTTP 监听并阻止替补进程启动。
 
 必须使用 SECURITY DEFINER 的辅助函数应固定安全的搜索路径并撤销 PUBLIC 调用权限。服务角色不能借此绕过租户数据隔离。权限策略完全依赖 PostgreSQL 的角色成员关系与授权。
 

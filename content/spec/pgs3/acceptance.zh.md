@@ -131,7 +131,7 @@ pg_ctl stop -D /var/lib/postgresql/data -m fast -t 5
 
 容器的 PID 1 postmaster 退出后，Docker 会销毁其 PID 命名空间。Docker Engine 29.4.1 可能因此终止仍在等待的 `docker exec`，即使 PostgreSQL 已正常快速关闭也会返回 137。只有容器状态为 `exited|0|false`、耗时达标且两条新日志齐全时，测试才接受这种退出状态；0 也有效。外层保护使用 SIGTERM，自己的七秒超时明确返回 124，一律判为失败。
 
-重载测试将工作进程从四个减至两个，更换地址和端口，并将 [`pgs3.statement_timeout_ms`](/zh/docs/pgs3/reference/configuration/#settings) 从 5,000 ms 调至 250 ms。要求多出的两个 PID 消失，所有期望运行的进程报告新监听地址，旧监听在容器网络命名空间内消失，新端口的签名 GET 成功。不能只测宿主机 TCP 握手，Docker 的发布端口可能先接受连接、再因容器监听消失而重置。然后对桶表持有 `ACCESS EXCLUSIVE`，新签名 LIST 必须在两秒内返回 S3 `SlowDown` / HTTP 503，借此确认运行时超时确实生效。仅查看 `pg_settings` 会漏掉问题。持锁会话有 30 秒安全上限，在请求断言结束后才显式取消，避免证据记录耗时让锁在探针到达前消失。
+重载测试将工作进程从四个减至两个，更换地址和端口，并将 [`pgs3.statement_timeout_ms`](/zh/docs/pgs3/reference/#settings) 从 5,000 ms 调至 250 ms。要求多出的两个 PID 消失，所有期望运行的进程报告新监听地址，旧监听在容器网络命名空间内消失，新端口的签名 GET 成功。不能只测宿主机 TCP 握手，Docker 的发布端口可能先接受连接、再因容器监听消失而重置。然后对桶表持有 `ACCESS EXCLUSIVE`，新签名 LIST 必须在两秒内返回 S3 `SlowDown` / HTTP 503，借此确认运行时超时确实生效。仅查看 `pg_settings` 会漏掉问题。持锁会话有 30 秒安全上限，在请求断言结束后才显式取消，避免证据记录耗时让锁在探针到达前消失。
 
 早期重载测试发现两个问题：请求服务仍使用旧的数据库超时，`pg_settings` 虽然已更新，与锁冲突的 LIST 却不受影响。经认可的 PG17 全场景记录中，请求在 0.258 秒后返回 HTTP 503/S3 `SlowDown`，同时证实工作池及监听收敛、新端点 GET 有效。证据见 `reliability-all-pg17-78975`（`artifacts/acceptance/20260831T040332Z-reliability-all-pg17-78975/manifest.json`）。必须保留持锁断言，以便将来一旦退化便判为产品失败。
 

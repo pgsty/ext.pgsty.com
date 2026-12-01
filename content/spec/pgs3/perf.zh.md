@@ -28,7 +28,7 @@ source_link: "https://github.com/pgsty/pgs3/blob/v0.1.2/docs/perf.md"
 | MinIO | `RELEASE.2026-08-04T00-00-00Z`，固定版本的单服务器、单卷镜像 |
 | 测试负载 | HTTP/1.1 长连接，SigV4 签名，按确定方法生成不同的载荷，预热三次，不重试 |
 
-所有数值均为实测值，未经归一化。HTTP 分阶段 PUT 按 [`pgs3.chunk_size`](/zh/docs/pgs3/reference/configuration/#settings) 分块，每个请求在开始时固定块大小，即使收到 SIGHUP 也继续用原值。按 D027，只有受限的工作进程与 PostgreSQL 共同确认有序的规范分块清单完全一致后，普通分阶段 PutObject 才能在完成时省去重读。早期诊断中，单个请求使用 2 MiB 分块时为 119.24 MiB/s，4 MiB 时为 154.92 MiB/s，8 MiB 时因分配或存储开销突增降至约 32 MiB/s。最终以默认 4 MiB 分块测完整条曲线，规定的 8 MiB PUT 达 167.894 MiB/s，以本次结果为准。
+所有数值均为实测值，未经归一化。HTTP 分阶段 PUT 按 [`pgs3.chunk_size`](/zh/docs/pgs3/reference/#settings) 分块，每个请求在开始时固定块大小，即使收到 SIGHUP 也继续用原值。按 D027，只有受限的工作进程与 PostgreSQL 共同确认有序的规范分块清单完全一致后，普通分阶段 PutObject 才能在完成时省去重读。早期诊断中，单个请求使用 2 MiB 分块时为 119.24 MiB/s，4 MiB 时为 154.92 MiB/s，8 MiB 时因分配或存储开销突增降至约 32 MiB/s。最终以默认 4 MiB 分块测完整条曲线，规定的 8 MiB PUT 达 167.894 MiB/s，以本次结果为准。
 
 ## 各对象大小的完整实测结果 {#complete-object-size-sweep}
 

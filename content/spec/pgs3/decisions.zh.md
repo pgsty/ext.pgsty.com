@@ -73,7 +73,7 @@ HTTP 层处理 SigV4、HTTP 分帧、XML、条件与范围头解析、流式传�
 
 **状态：已采纳，用于解决规格冲突。**
 
-规格既要求按数据库安装，又要求从 `shared_preload_libraries` 自动启动。postmaster 初始化时没有当前数据库，也无法自行推断哪些库装了扩展。因此预加载模式要求实例级字符串 GUC [`pgs3.target_database`](/zh/docs/pgs3/reference/configuration/#settings)，初始默认值为 `postgres`。启动进程只连接指定的数据库，确认扩展存在后才启动工作池。
+规格既要求按数据库安装，又要求从 `shared_preload_libraries` 自动启动。postmaster 初始化时没有当前数据库，也无法自行推断哪些库装了扩展。因此预加载模式要求实例级字符串 GUC [`pgs3.target_database`](/zh/docs/pgs3/reference/#settings)，初始默认值为 `postgres`。启动进程只连接指定的数据库，确认扩展存在后才启动工作池。
 
 `SELECT pgs3.start()` 面向调用会话所在的数据库，动态启动工作进程。相同地址和端口已有冲突的池在运行时会拒绝启动。从运维角度，`pgs3.start()` 和 `pgs3.stop()` 均可幂等调用。手动池在 postmaster 重启时消失。
 
@@ -83,7 +83,7 @@ HTTP 层处理 SigV4、HTTP 分帧、XML、条件与范围头解析、流式传�
 
 **状态：可写节点的工作进程已实现，备库指标导出尚未完成。**
 
-启动进程按 [`pgs3.workers`](/zh/docs/pgs3/reference/configuration/#settings) 创建动态后台**进程**。每个进程以专用服务角色连接数据库，通过 `SO_REUSEPORT` 建立非阻塞监听套接字，以单线程事件循环配合 PostgreSQL latch 工作。只有主线程可以调用 SPI、在 PostgreSQL 内存上下文中分配内存、使用 PostgreSQL 错误机制或调用其内部函数，其他 Rust 任务或操作系统线程均不得越界。
+启动进程按 [`pgs3.workers`](/zh/docs/pgs3/reference/#settings) 创建动态后台**进程**。每个进程以专用服务角色连接数据库，通过 `SO_REUSEPORT` 建立非阻塞监听套接字，以单线程事件循环配合 PostgreSQL latch 工作。只有主线程可以调用 SPI、在 PostgreSQL 内存上下文中分配内存、使用 PostgreSQL 错误机制或调用其内部函数，其他 Rust 任务或操作系统线程均不得越界。
 
 事件循环可以交错处理网络 I/O，SPI 段则是同步且有界的。在请求边界捕获 panic，若连接还能使用则返回 500 类 S3 XML 错误。SIGTERM 置位 latch、停止接受连接，在时限内取消或排空在办工作后退出；SIGHUP 重载可变 GUC。PG17 生命周期测试证实工作进程数量可以收敛，地址或端口变更时先成功绑定再切换。已连接的启动进程不能换库，已连接的工作进程也不能更换服务角色身份。
 
@@ -108,7 +108,7 @@ HTTP 层处理 SigV4、HTTP 分帧、XML、条件与范围头解析、流式传�
 
 每个 HTTP 上传事务都用映射角色重新核对 `(bucket, key, upload_id, multipart)`。即使某角色有权使用某个上传 UUID，它也只能在对应对象 URL 上使用。目标不符与上传不存在同样返回 `P3U01` / `NoSuchUpload`，不会透露实际目标。仅以 upload ID 为参数的原函数保留为底层 SQL API，HTTP 的 UploadPart 写块与完成单段、Complete、Abort、ListParts 都使用绑定目标的重载。
 
-D026 增加了一个有界例外。长度已知且不超过请求开始时固定上限的 PutObject，在事务外最多读取并校验 64 KiB，然后只执行一次原子的 `pgs3.put`。更大、长度未知、带 Expect、HTTP chunked 或 aws-chunked 的请求仍采用上述暂存路径，并固定 [`pgs3.chunk_size`](/zh/docs/pgs3/reference/configuration/#settings) 供本次全部块提交使用。重载只影响之后接入的请求，已有物理 blob 保留各自记录的布局。
+D026 增加了一个有界例外。长度已知且不超过请求开始时固定上限的 PutObject，在事务外最多读取并校验 64 KiB，然后只执行一次原子的 `pgs3.put`。更大、长度未知、带 Expect、HTTP chunked 或 aws-chunked 的请求仍采用上述暂存路径，并固定 [`pgs3.chunk_size`](/zh/docs/pgs3/reference/#settings) 供本次全部块提交使用。重载只影响之后接入的请求，已有物理 blob 保留各自记录的布局。
 
 ## D006　版本标识 {#d006--version-identifiers}
 
@@ -146,7 +146,7 @@ MD5 仅供 S3 兼容使用，不作为信任或去重依据。
 
 最初要求把小对象放入各版本的 `object.inline bytea`，以便读一行即可返回。另三项要求则规定相同内容只存一份、CopyObject 无需复制字节、`fork_bucket` 复制 100,000 行最新元数据时也不复制载荷。PostgreSQL 的堆和 TOAST 值归各行所有，无法在任意行之间安全共享一份由引用计数管理的原始 datum。若各版本重复保存 `inline` 字节，就无法同时满足后三项。
 
-项目负责人于 2026-08-31 选择全局去重和只改元数据的 Copy/Restore/Fork，接受小对象 GET 多查一次索引。所有有效内容均以 `pgs3.blob` 为唯一存储入口。不超过 [`pgs3.inline_threshold`](/zh/docs/pgs3/reference/configuration/#settings) 的物理 blob 将唯一载荷副本放入 `blob.inline`，较大的物理 blob 放入按哈希分区的 `chunk`。流式或 multipart 逻辑 blob 则可通过不可变 `blob_extent` 引用物理数据。每个非删除的 `object` 行都满足 `blob_id = sha256`；作为目录兼容列的 `object.inline bytea` 必须为 NULL。
+项目负责人于 2026-08-31 选择全局去重和只改元数据的 Copy/Restore/Fork，接受小对象 GET 多查一次索引。所有有效内容均以 `pgs3.blob` 为唯一存储入口。不超过 [`pgs3.inline_threshold`](/zh/docs/pgs3/reference/#settings) 的物理 blob 将唯一载荷副本放入 `blob.inline`，较大的物理 blob 放入按哈希分区的 `chunk`。流式或 multipart 逻辑 blob 则可通过不可变 `blob_extent` 引用物理数据。每个非删除的 `object` 行都满足 `blob_id = sha256`；作为目录兼容列的 `object.inline bytea` 必须为 NULL。
 
 因此，内容相同的上传、新版本、CopyObject、恢复与分叉，不论大小均共享 blob 身份。语义回归用相同内容分别上传 100 个小对象、100 个大对象，然后复制、分叉，确认每种内容只有一份规范载荷，删除全部版本并验证 GC 沿引用回收到零。2026-08-31 在实际 PG17/18 容器上使用安装 SQL 和等效的 SQL SHA-256 测试替身通过该套件。这证明 SQL 存储行为，另有打包版 PG17/18 SQL/HTTP 和规定的 PG17 客户端矩阵作为集成证据。相同套件也在 PG16 的尽力支持测试中通过。
 
@@ -183,7 +183,7 @@ PostgreSQL 没有能在游标上增量计算 SHA-256 或 MD5 的聚合函数。�
 
 SigV4 验签需要原始密钥，单向密码哈希无法满足要求。初版将密钥可逆地存储在 `pgs3.credential`，撤销公共权限，只允许服务专用角色在 `SET LOCAL ROLE` 前读取。应用角色须通过定义者权限函数管理凭证；函数固定 `search_path`、明确校验授权，并在返回值中隐去敏感字段。
 
-新增或修改凭证时，拒绝带有 SUPERUSER、BYPASSRLS、CREATEROLE、CREATEDB 或 REPLICATION 属性的目标角色。将目标角色授予配置的 [`pgs3.server_role`](/zh/docs/pgs3/reference/configuration/#settings) 时只给 `SET TRUE, INHERIT FALSE`。辅助函数使用 `current_setting(..., true)` 获取配置，以 `pgs3_server` 作为安装时也可用的默认值，并正确引用两个角色标识符。若运行时服务角色尚未就绪，凭证 API 会直接报错。
+新增或修改凭证时，拒绝带有 SUPERUSER、BYPASSRLS、CREATEROLE、CREATEDB 或 REPLICATION 属性的目标角色。将目标角色授予配置的 [`pgs3.server_role`](/zh/docs/pgs3/reference/#settings) 时只给 `SET TRUE, INHERIT FALSE`。辅助函数使用 `current_setting(..., true)` 获取配置，以 `pgs3_server` 作为安装时也可用的默认值，并正确引用两个角色标识符。若运行时服务角色尚未就绪，凭证 API 会直接报错。
 
 安装脚本及 0.1.0 到 0.1.1 的升级脚本在执行时解析服务角色名，再向该角色授予数据库、模式、表和函数权限。`pgs3_server` 只是默认名。自定义服务角色必须预先存在，并符合 `NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`。其他角色不能成为它的成员；它加入其他角色时只能获得 SET 权限，不能带 ADMIN 或 INHERIT，以免映射的凭证变成自动继承的权限。启动进程协调工作池时，重新检查角色属性和运行时授权。一旦发现偏差，既会停止现有 HTTP 监听，也会阻止新工作进程启动。
 
