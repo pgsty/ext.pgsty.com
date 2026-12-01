@@ -2,9 +2,8 @@
 title: "S3 兼容接口与错误码"
 description: "请选择支持路径式寻址与 SigV4 的 S3 客户端，再核对其实际发出的 API 是否在下表范围内。"
 weight: 20
+icon: fa-solid fa-right-left
 ---
-
-请选择支持路径式寻址与 SigV4 的 S3 客户端，再核对其实际发出的 API 是否在下表范围内。
 
 ## 已实现的操作 {#api}
 
@@ -41,4 +40,4 @@ weight: 20
 | 0A000 | 501 | NotImplemented |
 | other | 500 | InternalError |
 
-实现先检查允许的 `pgs3.error` 明细，可据此区分 NoSuchVersion、InvalidBucketName 或 EntityTooSmall。HEAD 与 304 没有 XML 错误正文。[完整映射](/spec/pgs3/api-sql-mapping/)。
+实现先检查允许的 `pgs3.error` 明细，可据此区分 NoSuchVersion、InvalidBucketName 或 EntityTooSmall。HEAD 与 304 没有 XML 错误正文。[完整映射](/zh/spec/pgs3/api-sql-mapping/)。

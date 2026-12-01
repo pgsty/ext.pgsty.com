@@ -2,9 +2,8 @@
 title: "参考"
 description: ""
 weight: 40
+icon: fa-solid fa-book-bookmark
 ---
-
-<!-- 说明适用任务和场景。 -->
 
 ## 工作原理 {#mechanism}
 

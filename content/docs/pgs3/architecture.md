@@ -2,9 +2,8 @@
 title: "How pgs3 serves an object"
 description: "A pgs3 endpoint belongs to one PostgreSQL database. Use the request and storage paths to estimate worker, WAL and memory requirements."
 weight: 50
+icon: fa-solid fa-sitemap
 ---
-
-A pgs3 endpoint belongs to one PostgreSQL database. Use the request and storage paths to estimate worker, WAL and memory requirements.
 
 ## Request lifecycle {#request}
 
@@ -22,4 +21,4 @@ Same-key writes serialize the condition check and publication. Use ETag precondi
 
 Route writes to the primary. A hot standby may serve stale reads and recovery may cancel long reads. Request metrics backed by writable tables are unavailable during recovery.
 
-[Design](/spec/pgs3/design/) · [Storage schema](/spec/pgs3/schema/) · [Decisions](/spec/pgs3/decisions/)
+[Design](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/design.md) · [Storage schema](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/schema.md) · [Decisions](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/decisions.md)

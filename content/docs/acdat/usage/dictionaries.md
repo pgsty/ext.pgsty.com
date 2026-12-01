@@ -2,9 +2,8 @@
 title: "Compile and publish dictionaries"
 description: "Keep source rules in an application table when IDs, review history or rollback matter. Store or publish the compiled machine once per rule set."
 weight: 10
+icon: fa-solid fa-book
 ---
-
-Keep source rules in an application table when IDs, review history or rollback matter. Store or publish the compiled machine once per rule set.
 
 ## Compile arrays or rows {#build}
 

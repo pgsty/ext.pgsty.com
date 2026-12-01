@@ -2,9 +2,10 @@
 title: "acdat"
 description: "把一批字面规则编译成字典，可以用一次扫描完成整批匹配。字典更新频率低、待扫文本多时，适合用来打标签、筛选或替换。"
 weight: 10
+icon: fa-solid fa-diagram-project
+linkTitle: ACDAT
+sidebar_root_for: self
 ---
-
-把一批字面规则编译成字典，可以用一次扫描完成整批匹配。字典更新频率低、待扫文本多时，适合用来打标签、筛选或替换。
 
 ## 一次扫描如何工作 {#mechanism}
 

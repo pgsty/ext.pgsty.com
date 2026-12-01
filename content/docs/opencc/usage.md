@@ -2,9 +2,8 @@
 title: "Convert and inspect text"
 description: "Choose a named config for a fixed conversion, or specify a source and target region to route between regional vocabularies. Use inspection functions to review individual decisions."
 weight: 20
+icon: fa-solid fa-wand-magic-sparkles
 ---
-
-Choose a named config for a fixed conversion, or specify a source and target region to route between regional vocabularies. Use inspection functions to review individual decisions.
 
 ## Characters and phrases {#convert}
 

@@ -2,9 +2,10 @@
 title: "pg_opencc（opencc）"
 description: "pg_opencc 把 OpenCC 带入 PostgreSQL，SQL 扩展名为 opencc。它可以转换简繁字形、台湾和香港用语，还可找出需要人工校对的歧义片段。"
 weight: 30
+icon: fa-solid fa-language
+linkTitle: pg_opencc
+sidebar_root_for: self
 ---
-
-pg_opencc 把 OpenCC 带入 PostgreSQL，SQL 扩展名为 `opencc`。它可以转换简繁字形、台湾和香港用语，还可找出需要人工校对的歧义片段。
 
 ## 基于词典的转换 {#mechanism}
 

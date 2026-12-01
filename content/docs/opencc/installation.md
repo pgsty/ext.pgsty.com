@@ -2,9 +2,8 @@
 title: "Install pg_opencc"
 description: "Install the package for your PostgreSQL major, then enable opencc in the target UTF8 database. The trusted extension can be installed by a role with CREATE on that database."
 weight: 10
+icon: fa-solid fa-download
 ---
-
-Install the package for your PostgreSQL major, then enable `opencc` in the target UTF8 database. The trusted extension can be installed by a role with CREATE on that database.
 
 ## Install a package {#packages}
 

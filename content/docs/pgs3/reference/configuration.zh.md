@@ -2,9 +2,8 @@
 title: "pgs3 服务参数"
 description: "库加载后可在 pg_settings 中查到以下九个 GUC。它们均为 SIGHUP 上下文，实际是否生效还取决于 launcher 能否在运行中切换资源。"
 weight: 10
+icon: fa-solid fa-sliders
 ---
-
-库加载后可在 pg_settings 中查到以下九个 GUC。它们均为 SIGHUP 上下文，实际是否生效还取决于 launcher 能否在运行中切换资源。
 
 ## 参数表 {#settings}
 

@@ -2,9 +2,8 @@
 title: "查找字面命中"
 description: "只关心有没有命中时用 contains，需要位置和规则 ID 时用 matches。每段输入只允许选一条规则时，指定最左匹配策略。"
 weight: 20
+icon: fa-solid fa-magnifying-glass
 ---
-
-只关心有没有命中时用 `contains`，需要位置和规则 ID 时用 `matches`。每段输入只允许选一条规则时，指定最左匹配策略。
 
 ## 读取命中位置 {#hits}
 

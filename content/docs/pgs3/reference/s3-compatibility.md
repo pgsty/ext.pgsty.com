@@ -2,9 +2,8 @@
 title: "S3 compatibility and errors"
 description: "Choose path-style S3 clients that implement SigV4. Match the calls your client issues to the supported operations below."
 weight: 20
+icon: fa-solid fa-right-left
 ---
-
-Choose path-style S3 clients that implement SigV4. Match the calls your client issues to the supported operations below.
 
 ## Supported operations {#api}
 
@@ -41,4 +40,4 @@ Header signatures and presigned GET/PUT use the endpoint host, path and query. S
 | 0A000 | 501 | NotImplemented |
 | other | 500 | InternalError |
 
-An allowlisted `pgs3.error` detail takes precedence and selects variants such as NoSuchVersion, InvalidBucketName or EntityTooSmall. HEAD and 304 responses have no XML error body. [Tagged behavior and comparisons](/spec/pgs3/api-sql-mapping/).
+An allowlisted `pgs3.error` detail takes precedence and selects variants such as NoSuchVersion, InvalidBucketName or EntityTooSmall. HEAD and 304 responses have no XML error body. [Tagged behavior and comparisons](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/api-sql-mapping.md).

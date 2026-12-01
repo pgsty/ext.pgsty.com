@@ -2,7 +2,7 @@
 # Basics
 #=======================================#
 baseURL: https://ext.pgsty.com/
-title: PGSTY Extensions
+title: PGSTY EXT
 defaultContentLanguage: en
 defaultContentLanguageInSubdir: false
 enableRobotsTXT: true
@@ -41,7 +41,7 @@ languages:
     label: English
     locale: en-US
     weight: 1
-    title: PGSTY Extensions
+    title: PGSTY EXT
     params:
       description: Documentation for PostgreSQL extensions developed and maintained by PGSTY.
       ui:
@@ -50,7 +50,7 @@ languages:
           - id: acdat_getting-started
             title: acdat · Getting started
             url: "/docs/acdat/getting-started/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-rocket
             keywords:
             - acdat
             - getting-started
@@ -58,7 +58,7 @@ languages:
           - id: acdat_reference
             title: acdat · Reference
             url: "/docs/acdat/reference/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-book-bookmark
             keywords:
             - acdat
             - reference
@@ -66,7 +66,7 @@ languages:
           - id: pgs3_getting-started
             title: pgs3 · Getting started
             url: "/docs/pgs3/getting-started/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-rocket
             keywords:
             - pgs3
             - getting-started
@@ -74,7 +74,7 @@ languages:
           - id: pgs3_reference
             title: pgs3 · Reference
             url: "/docs/pgs3/reference/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-book-bookmark
             keywords:
             - pgs3
             - reference
@@ -82,7 +82,7 @@ languages:
           - id: opencc_installation
             title: opencc · Getting started
             url: "/docs/opencc/installation/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-download
             keywords:
             - opencc
             - installation
@@ -90,7 +90,7 @@ languages:
           - id: opencc_reference
             title: opencc · Reference
             url: "/docs/opencc/reference/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-book-bookmark
             keywords:
             - opencc
             - reference
@@ -111,12 +111,6 @@ languages:
         params:
           icon: fa-solid fa-book
         pageRef: "/docs"
-      - identifier: download
-        name: Download
-        weight: 20
-        params:
-          icon: fa-solid fa-download
-        pageRef: "/download"
       - identifier: blog
         name: Blog
         weight: 30
@@ -129,54 +123,27 @@ languages:
         params:
           icon: fa-solid fa-tags
         pageRef: "/release"
-      - identifier: spec
-        name: Spec
-        weight: 50
-        params:
-          icon: fa-solid fa-file-code
-        pageRef: "/spec"
       - identifier: docs-acdat
-        name: acdat
+        name: ACDAT
         weight: 10
         params:
-          icon: fa-solid fa-book
+          icon: fa-solid fa-diagram-project
         pageRef: "/docs/acdat"
         parent: docs
       - identifier: docs-pgs3
-        name: pgs3
+        name: PGS3
         weight: 20
         params:
-          icon: fa-solid fa-book
+          icon: fa-solid fa-box-archive
         pageRef: "/docs/pgs3"
         parent: docs
       - identifier: docs-opencc
-        name: opencc
+        name: pg_opencc
         weight: 30
         params:
-          icon: fa-solid fa-book
+          icon: fa-solid fa-language
         pageRef: "/docs/opencc"
         parent: docs
-      - identifier: about
-        name: About
-        weight: 90
-        params:
-          icon: fa-solid fa-circle-info
-        pageRef: "/docs/about"
-        parent: docs
-      - identifier: spec-acdat
-        name: acdat
-        weight: 10
-        params:
-          icon: fa-solid fa-file-code
-        pageRef: "/spec/acdat"
-        parent: spec
-      - identifier: spec-pgs3
-        name: pgs3
-        weight: 20
-        params:
-          icon: fa-solid fa-file-code
-        pageRef: "/spec/pgs3"
-        parent: spec
       - identifier: github
         name: GitHub
         weight: 70
@@ -187,7 +154,7 @@ languages:
     label: 简体中文
     locale: zh-CN
     weight: 2
-    title: PGSTY 扩展
+    title: PGSTY EXT
     params:
       description: PGSTY 开发与维护的 PostgreSQL 扩展文档。
       ui:
@@ -196,7 +163,7 @@ languages:
           - id: acdat_getting-started
             title: acdat · 入门
             url: "/zh/docs/acdat/getting-started/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-rocket
             keywords:
             - acdat
             - getting-started
@@ -204,7 +171,7 @@ languages:
           - id: acdat_reference
             title: acdat · 参考
             url: "/zh/docs/acdat/reference/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-book-bookmark
             keywords:
             - acdat
             - reference
@@ -212,7 +179,7 @@ languages:
           - id: pgs3_getting-started
             title: pgs3 · 入门
             url: "/zh/docs/pgs3/getting-started/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-rocket
             keywords:
             - pgs3
             - getting-started
@@ -220,7 +187,7 @@ languages:
           - id: pgs3_reference
             title: pgs3 · 参考
             url: "/zh/docs/pgs3/reference/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-book-bookmark
             keywords:
             - pgs3
             - reference
@@ -228,7 +195,7 @@ languages:
           - id: opencc_installation
             title: opencc · 入门
             url: "/zh/docs/opencc/installation/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-download
             keywords:
             - opencc
             - installation
@@ -236,7 +203,7 @@ languages:
           - id: opencc_reference
             title: opencc · 参考
             url: "/zh/docs/opencc/reference/"
-            icon: fa-solid fa-book
+            icon: fa-solid fa-book-bookmark
             keywords:
             - opencc
             - reference
@@ -257,12 +224,6 @@ languages:
         params:
           icon: fa-solid fa-book
         pageRef: "/docs"
-      - identifier: download
-        name: 下载
-        weight: 20
-        params:
-          icon: fa-solid fa-download
-        pageRef: "/download"
       - identifier: blog
         name: 博客
         weight: 30
@@ -276,38 +237,45 @@ languages:
           icon: fa-solid fa-tags
         pageRef: "/release"
       - identifier: spec
-        name: 工程文档
+        name: 工程规格
         weight: 50
         params:
           icon: fa-solid fa-file-code
         pageRef: "/spec"
-      - identifier: docs-acdat
-        name: acdat
+      - identifier: spec-acdat
+        name: ACDAT
         weight: 10
         params:
-          icon: fa-solid fa-book
+          icon: fa-solid fa-diagram-project
+        pageRef: "/spec/acdat"
+        parent: spec
+      - identifier: spec-pgs3
+        name: PGS3
+        weight: 20
+        params:
+          icon: fa-solid fa-box-archive
+        pageRef: "/spec/pgs3"
+        parent: spec
+      - identifier: docs-acdat
+        name: ACDAT
+        weight: 10
+        params:
+          icon: fa-solid fa-diagram-project
         pageRef: "/docs/acdat"
         parent: docs
       - identifier: docs-pgs3
-        name: pgs3
+        name: PGS3
         weight: 20
         params:
-          icon: fa-solid fa-book
+          icon: fa-solid fa-box-archive
         pageRef: "/docs/pgs3"
         parent: docs
       - identifier: docs-opencc
-        name: opencc
+        name: pg_opencc
         weight: 30
         params:
-          icon: fa-solid fa-book
+          icon: fa-solid fa-language
         pageRef: "/docs/opencc"
-        parent: docs
-      - identifier: about
-        name: 关于
-        weight: 90
-        params:
-          icon: fa-solid fa-circle-info
-        pageRef: "/docs/about"
         parent: docs
       - identifier: github
         name: GitHub

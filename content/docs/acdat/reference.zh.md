@@ -2,9 +2,8 @@
 title: "acdat SQL 参考"
 description: "以下对象均在固定模式 acdat 下。文本和二进制重载分别接受同类型的输入与字典。"
 weight: 40
+icon: fa-solid fa-book-bookmark
 ---
-
-以下对象均在固定模式 `acdat` 下。文本和二进制重载分别接受同类型的输入与字典。
 
 ## 编译字典 {#build}
 

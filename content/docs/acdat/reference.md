@@ -2,9 +2,8 @@
 title: "acdat SQL reference"
 description: "All names below belong to the fixed acdat schema. Choose an overload by input kind and keep machine and input types paired."
 weight: 40
+icon: fa-solid fa-book-bookmark
 ---
-
-All names below belong to the fixed `acdat` schema. Choose an overload by input kind and keep machine and input types paired.
 
 ## Compile a dictionary {#build}
 

@@ -2,9 +2,8 @@
 title: "Using dictionaries"
 description: "Start with source rules and keep their IDs stable. Choose the operation by the result your query needs."
 weight: 20
+icon: fa-solid fa-book-open-reader
 ---
-
-Start with source rules and keep their IDs stable. Choose the operation by the result your query needs.
 
 ## Workflows {#workflows}
 

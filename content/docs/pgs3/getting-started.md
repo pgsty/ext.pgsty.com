@@ -2,9 +2,8 @@
 title: "Write and recover your first object"
 description: "This walkthrough creates a tenant, starts a local HTTP pool and uses AWS CLI to recover the first revision after an overwrite and delete. Use a disposable Linux PostgreSQL database with the pgs3 files already installed."
 weight: 10
+icon: fa-solid fa-rocket
 ---
-
-This walkthrough creates a tenant, starts a local HTTP pool and uses AWS CLI to recover the first revision after an overwrite and delete. Use a disposable Linux PostgreSQL database with the pgs3 files already installed.
 
 ## Prepare a disposable database {#prepare}
 

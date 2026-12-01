@@ -6,6 +6,7 @@ type: "blog"
 blog_index: "table"
 sidebar_root_for: "self"
 cascade: {"type": "blog"}
+icon: fa-solid fa-tags
 ---
 
 [acdat](/release/acdat/) · [pgs3](/release/pgs3/) · [opencc](/release/opencc/)

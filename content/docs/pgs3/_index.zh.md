@@ -2,9 +2,10 @@
 title: "pgs3"
 description: "pgs3 为 PostgreSQL 提供 S3 接口，对象内容和版本都随数据库保存。应用行与租户对象需要一同备份、恢复到同一时间点时，可以考虑这种部署。"
 weight: 20
+icon: fa-solid fa-box-archive
+linkTitle: PGS3
+sidebar_root_for: self
 ---
-
-pgs3 为 PostgreSQL 提供 S3 接口，对象内容和版本都随数据库保存。应用行与租户对象需要一同备份、恢复到同一时间点时，可以考虑这种部署。
 
 > [!WARNING]
 > pgs3 处于早期 alpha。小对象读写和 10 万对象桶 Fork 未达到发布验收目标。部署前请核对[实测限制](/zh/docs/pgs3/limits/)。

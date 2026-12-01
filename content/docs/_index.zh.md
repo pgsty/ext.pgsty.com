@@ -6,14 +6,13 @@ type: "docs"
 sidebar_root_for: "self"
 no_list: true
 cascade: {"type": "docs"}
+icon: fa-solid fa-book-open
 ---
-
-这里收录 PGSTY 自主开发的 acdat、pgs3、pg_opencc，并提供 PGSTY 接手维护的 Vchord 和 Mooncake 系列文档入口。
 
 ## 第一方扩展 {#extensions}
 
 {{< cards >}}
-{{< card title="acdat" link="/zh/docs/acdat/" icon="fa-solid fa-code-branch" badge="v0.1.1" >}}
+{{< card title="acdat" link="/zh/docs/acdat/" icon="fa-solid fa-diagram-project" badge="v0.1.1" >}}
 将一组字面规则编译为字典，在文本或二进制数据中匹配、替换。
 {{< /card >}}
 {{< card title="pgs3" link="/zh/docs/pgs3/" icon="fa-solid fa-box-archive" badge="v0.1.2" >}}
@@ -46,7 +45,3 @@ cascade: {"type": "docs"}
 在 DuckDB 中合并读取 Parquet 与尚未落盘的变更。
 {{< /card >}}
 {{< /cards >}}
-
-## 关于这些项目 {#about}
-
-查看[维护政策、许可证与致谢](/zh/docs/about/)。

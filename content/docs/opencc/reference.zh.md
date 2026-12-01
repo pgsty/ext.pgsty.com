@@ -2,9 +2,8 @@
 title: "opencc SQL 参考"
 description: "以下名称均使用 opencc 模式。转换、检测、校对使用已安装版本内置的词典。"
 weight: 30
+icon: fa-solid fa-book-bookmark
 ---
-
-以下名称均使用 `opencc` 模式。转换、检测、校对使用已安装版本内置的词典。
 
 ## 转换函数 {#conversion}
 

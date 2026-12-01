@@ -2,9 +2,8 @@
 title: "对象请求如何执行"
 description: "一个 pgs3 端点服务一个 PostgreSQL 数据库。规划 worker、WAL 和内存之前，先了解一次对象请求经过哪些环节。"
 weight: 50
+icon: fa-solid fa-sitemap
 ---
-
-一个 pgs3 端点服务一个 PostgreSQL 数据库。规划 worker、WAL 和内存之前，先了解一次对象请求经过哪些环节。
 
 ## 请求生命周期 {#request}
 
@@ -22,4 +21,4 @@ launcher 管理 HTTP worker 和垃圾回收。worker 验证 SigV4，将凭据映
 
 写请求送主库。热备允许读取，但可能因重放滞后读到旧数据，长查询也可能被恢复冲突取消。依赖写表的请求指标在恢复期间不可用。
 
-[设计](/spec/pgs3/design/) · [存储结构](/spec/pgs3/schema/) · [决策记录](/spec/pgs3/decisions/)
+[设计](/zh/spec/pgs3/design/) · [存储结构](/zh/spec/pgs3/schema/) · [决策记录](/zh/spec/pgs3/decisions/)

@@ -4,6 +4,7 @@ description: "早期标签使用 bytea 格式，0.1.0 起提供带类型的 SQL 
 weight: 10
 type: "blog"
 blog_index: "table"
+icon: fa-solid fa-diagram-project
 ---
 
 早期标签使用 bytea 格式，0.1.0 起提供带类型的 SQL 接口。升级前先安装版本化脚本。

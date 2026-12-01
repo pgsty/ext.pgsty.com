@@ -2,9 +2,8 @@
 title: "安装 pg_opencc"
 description: "先为目标 PG 主版本安装软件包，再在 UTF8 数据库启用 opencc。这是可信扩展，拥有该数据库 CREATE 权限的角色即可安装。"
 weight: 10
+icon: fa-solid fa-download
 ---
-
-先为目标 PG 主版本安装软件包，再在 UTF8 数据库启用 `opencc`。这是可信扩展，拥有该数据库 CREATE 权限的角色即可安装。
 
 ## 使用软件包 {#packages}
 

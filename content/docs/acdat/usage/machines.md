@@ -2,9 +2,8 @@
 title: "Inspect and transport machines"
 description: "Inspect a machine before publishing it or exchanging it between databases. Use the source fingerprint for rule identity and the artifact checksum for the compiled payload."
 weight: 50
+icon: fa-solid fa-microchip
 ---
-
-Inspect a machine before publishing it or exchanging it between databases. Use the source fingerprint for rule identity and the artifact checksum for the compiled payload.
 
 ## Inspect a build {#inspect}
 

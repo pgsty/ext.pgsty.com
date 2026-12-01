@@ -2,9 +2,8 @@
 title: "运维与排错"
 description: "将字典发布权限与日常扫描权限分开。大字典上线前保存源规则，并用真实候选行检查执行计划。"
 weight: 30
+icon: fa-solid fa-screwdriver-wrench
 ---
-
-将字典发布权限与日常扫描权限分开。大字典上线前保存源规则，并用真实候选行检查执行计划。
 
 ## 权限 {#privileges}
 
@@ -28,7 +27,7 @@ GRANT EXECUTE ON FUNCTION acdat.publish(text,bigint,acdat.machine,jsonb),
 
 批量过滤优先采用 contains；需返回大量命中明细时用游标分批提取，避免在客户端一次缓存全部结果。延迟敏感的逐条扫描应区分冷缓存和热缓存。
 
-[性能报告](/spec/acdat/performance/) · [基准记录](/spec/acdat/benchmark/)
+[性能报告](/zh/spec/acdat/performance/) · [基准记录](/zh/spec/acdat/benchmark/)
 
 ## 定位错误 {#errors}
 

@@ -2,9 +2,8 @@
 title: "安装与启动 pgs3"
 description: "在 Linux 上安装与 PG 主版本匹配的构建。常驻服务可跟随数据库自动启动；临时演示可在当前库手动拉起 worker。"
 weight: 20
+icon: fa-solid fa-download
 ---
-
-在 Linux 上安装与 PG 主版本匹配的构建。常驻服务可跟随数据库自动启动；临时演示可在当前库手动拉起 worker。
 
 ## 安装软件包 {#packages}
 

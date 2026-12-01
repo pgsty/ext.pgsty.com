@@ -2,9 +2,10 @@
 title: "acdat"
 description: "Compile literal rules once and scan many values for all of them in one pass. Use acdat for tagging, moderation or literal rewriting when a dictionary changes less often than the data you scan."
 weight: 10
+icon: fa-solid fa-diagram-project
+linkTitle: ACDAT
+sidebar_root_for: self
 ---
-
-Compile literal rules once and scan many values for all of them in one pass. Use acdat for tagging, moderation or literal rewriting when a dictionary changes less often than the data you scan.
 
 ## How a scan works {#mechanism}
 

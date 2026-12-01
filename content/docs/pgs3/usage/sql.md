@@ -2,9 +2,8 @@
 title: "Restore and fork in SQL"
 description: "Use SQL to make an old object version current or copy a bucket’s latest metadata into an independent bucket. Work inside a transaction as the tenant that owns the source."
 weight: 20
+icon: fa-solid fa-terminal
 ---
-
-Use SQL to make an old object version current or copy a bucket’s latest metadata into an independent bucket. Work inside a transaction as the tenant that owns the source.
 
 ## Create, restore and fork {#example}
 
@@ -31,4 +30,4 @@ Use psql for the version variable and create fresh bucket names for a repeat run
 | `fork_bucket(p_source_bucket text, p_destination_bucket text, p_destination_config jsonb)` | `bigint` | `p_destination_config = NULL` | Return the number of latest entries copied. |
 {.fields meta="type default"}
 
-[S3-to-SQL contract](/spec/pgs3/api-sql-mapping/)
+[S3-to-SQL contract](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/api-sql-mapping.md)

@@ -132,9 +132,9 @@ faq:
   - question: Which PostgreSQL majors can I use?
     answer: The extension cards give the tested majors. The [download matrix](/download/) lists the available packages separately for each platform.
   - question: Which licenses apply?
-    answer: Current first-party extension releases use Apache-2.0. This documentation uses CC BY 4.0. See [licenses](/docs/about/#licenses) for bundled dependencies.
+    answer: Current first-party extension releases use Apache-2.0. This documentation uses CC BY 4.0. Bundled pg_opencc dependencies are listed in its [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE).
   - question: Where should I report a problem?
-    answer: Use the relevant extension’s issue tracker and include the PostgreSQL major, extension version and an example. [Project links](/docs/about/#support).
+    answer: Include the PostgreSQL version, extension version and a reproducer in the appropriate issue tracker. [acdat](https://github.com/pgsty/acdat/issues) · [pgs3](https://github.com/pgsty/pgs3/issues) · [pg_opencc](https://github.com/pgsty/pg_opencc/issues)
   - question: Where is the old extension catalog?
     answer: The package and extension catalog is available at [PGEXT.CLOUD](https://pgext.cloud/).
 cta:

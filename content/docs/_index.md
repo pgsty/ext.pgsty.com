@@ -6,14 +6,13 @@ type: "docs"
 sidebar_root_for: "self"
 no_list: true
 cascade: {"type": "docs"}
+icon: fa-solid fa-book-open
 ---
-
-PGSTY develops acdat, pgs3 and pg_opencc for PostgreSQL. The Vchord and Mooncake suites have their own documentation.
 
 ## First-party extensions {#extensions}
 
 {{< cards >}}
-{{< card title="acdat" link="/docs/acdat/" icon="fa-solid fa-code-branch" badge="v0.1.1" >}}
+{{< card title="acdat" link="/docs/acdat/" icon="fa-solid fa-diagram-project" badge="v0.1.1" >}}
 Compile literal rules once and match or replace them in text and bytea.
 {{< /card >}}
 {{< card title="pgs3" link="/docs/pgs3/" icon="fa-solid fa-box-archive" badge="v0.1.2" >}}
@@ -46,7 +45,3 @@ Apply logical replication changes to Iceberg tables.
 Scan Parquet and recent in-memory changes together.
 {{< /card >}}
 {{< /cards >}}
-
-## About the projects {#about}
-
-Read the [maintenance policy, licenses and credits](/docs/about/).

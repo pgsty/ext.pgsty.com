@@ -2,9 +2,8 @@
 title: "Getting started with acdat"
 description: "Install acdat in a database and run a literal scan with two rules. Use a UTF8 database for multilingual text."
 weight: 10
+icon: fa-solid fa-rocket
 ---
-
-Install acdat in a database and run a literal scan with two rules. Use a UTF8 database for multilingual text.
 
 ## Install the library {#install}
 

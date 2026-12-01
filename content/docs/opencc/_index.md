@@ -2,9 +2,10 @@
 title: "pg_opencc (opencc)"
 description: "pg_opencc packages OpenCC inside PostgreSQL under the SQL extension name opencc. Use it to convert Chinese character forms or regional vocabulary, or inspect ambiguous conversions before publishing."
 weight: 30
+icon: fa-solid fa-language
+linkTitle: pg_opencc
+sidebar_root_for: self
 ---
-
-pg_opencc packages OpenCC inside PostgreSQL under the SQL extension name `opencc`. Use it to convert Chinese character forms or regional vocabulary, or inspect ambiguous conversions before publishing.
 
 ## Dictionary-backed conversion {#mechanism}
 

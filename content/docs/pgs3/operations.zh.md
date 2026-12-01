@@ -2,9 +2,8 @@
 title: "端点运维"
 description: "每个数据库配置一个端点，流量通过前置 TLS 代理接入。开放写入前检查 worker 身份、备份恢复与实际签名请求。"
 weight: 40
+icon: fa-solid fa-screwdriver-wrench
 ---
-
-每个数据库配置一个端点，流量通过前置 TLS 代理接入。开放写入前检查 worker 身份、备份恢复与实际签名请求。
 
 ## 部署与预检 {#preflight}
 
@@ -71,4 +70,4 @@ TABLE pgs3.stats;
 
 ## 升级、回滚与验收 {#upgrade}
 
-升级前取得可恢复的物理备份，安排停机窗口，按[升级流程](/zh/docs/pgs3/installation/#upgrade)更新各数据库。回滚采用与软件版本兼容的物理恢复点。接回生产客户端前验证读写、列表、租户隔离、备份可恢复性与负载性能。[验收记录](/spec/pgs3/acceptance/) · [性能报告](/spec/pgs3/perf/)。
+升级前取得可恢复的物理备份，安排停机窗口，按[升级流程](/zh/docs/pgs3/installation/#upgrade)更新各数据库。回滚采用与软件版本兼容的物理恢复点。接回生产客户端前验证读写、列表、租户隔离、备份可恢复性与负载性能。[验收记录](/zh/spec/pgs3/acceptance/) · [性能报告](/zh/spec/pgs3/perf/)。

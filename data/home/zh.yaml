@@ -132,9 +132,9 @@ faq:
   - question: 如何判断 PG 版本是否可用？
     answer: 卡片列出实际测试版本。请另查[下载矩阵](/zh/download/)，确认目标系统与 CPU 是否有包。
   - question: 采用什么许可证？
-    answer: 三个自主扩展的当前版本均为 Apache-2.0，站点文档采用 CC BY 4.0。捆绑依赖的授权见[许可证](/zh/docs/about/#licenses)。
+    answer: 三个自主扩展的当前版本均为 Apache-2.0，站点文档采用 CC BY 4.0。pg_opencc 捆绑组件的许可见 [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE)。
   - question: 在哪里反馈问题？
-    answer: 在相应扩展的仓库提交 issue，附 PG 版本、扩展版本与复现示例。[反馈入口](/zh/docs/about/#support)。
+    answer: 在对应仓库提交问题，附 PostgreSQL 版本、扩展版本和复现示例。[acdat](https://github.com/pgsty/acdat/issues) · [pgs3](https://github.com/pgsty/pgs3/issues) · [pg_opencc](https://github.com/pgsty/pg_opencc/issues)
   - question: 原来的扩展目录去了哪里？
     answer: 公共软件包与扩展目录可在 [PGEXT.CLOUD](https://pgext.cloud/) 查阅。
 cta:

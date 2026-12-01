@@ -1,25 +1,27 @@
 ---
-title: "内部工程文档"
-description: "这里收录随发布标签保存的设计、存储结构、验收和性能记录，以下链接均指向英文原文。"
+title: "工程规格"
+description: "查阅已发布版本的设计、决策、验收记录和性能数据。"
 weight: 50
+icon: "fa-solid fa-file-code"
 type: "docs"
 sidebar_root_for: "self"
+no_list: true
 cascade: {"type": "docs"}
 ---
 
-这里收录随发布标签保存的设计、存储结构、验收和性能记录，以下链接均指向英文原文。
+这里收录 ACDAT 与 PGS3 的工程规格。每篇都注明适用版本，并链接到发布标签中的原始文件，方便复核实现、测试环境和测量结果。
 
-## acdat {#acdat}
+## [ACDAT](/zh/spec/acdat/) {#acdat}
 
-- [ACDAT Performance Report: Go Reference vs PostgreSQL Extension](/spec/acdat/performance/)
-- [acdat benchmark notes](/spec/acdat/benchmark/)
+- [Go 与 PostgreSQL 性能对照](/zh/spec/acdat/performance/)
+- [基准测试记录](/zh/spec/acdat/benchmark/)
 
-## pgs3 {#pgs3}
+## [PGS3](/zh/spec/pgs3/) {#pgs3}
 
-- [pgs3 design](/spec/pgs3/design/)
-- [pgs3 architecture decisions](/spec/pgs3/decisions/)
-- [Engineering pitfalls](/spec/pgs3/pitfalls/)
-- [Storage schema](/spec/pgs3/schema/)
-- [S3 API to SQL semantic mapping](/spec/pgs3/api-sql-mapping/)
-- [Acceptance evidence](/spec/pgs3/acceptance/)
-- [Performance results](/spec/pgs3/perf/)
+- [系统设计](/zh/spec/pgs3/design/)
+- [架构决策记录](/zh/spec/pgs3/decisions/)
+- [实现中的易错点](/zh/spec/pgs3/pitfalls/)
+- [存储结构](/zh/spec/pgs3/schema/)
+- [S3 API 与 SQL 语义映射](/zh/spec/pgs3/api-sql-mapping/)
+- [发布验收记录](/zh/spec/pgs3/acceptance/)
+- [性能测试结果](/zh/spec/pgs3/perf/)

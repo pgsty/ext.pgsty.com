@@ -2,9 +2,8 @@
 title: "pgs3 server configuration"
 description: "Inspect the registered settings after the library is loaded. All nine GUCs have SIGHUP context; the effective operation also depends on which resources the launcher can change."
 weight: 10
+icon: fa-solid fa-sliders
 ---
-
-Inspect the registered settings after the library is loaded. All nine GUCs have SIGHUP context; the effective operation also depends on which resources the launcher can change.
 
 ## Registered settings {#settings}
 

@@ -2,9 +2,8 @@
 title: "Use pgs3"
 description: "Use the S3 endpoint for ordinary object workflows. SQL also exposes restore, fork and credential administration."
 weight: 30
+icon: fa-solid fa-book-open-reader
 ---
-
-Use the S3 endpoint for ordinary object workflows. SQL also exposes restore, fork and credential administration.
 
 ## Guides {#guides}
 

@@ -2,9 +2,8 @@
 title: "在 SQL 中恢复版本与分叉桶"
 description: "要把历史内容恢复为最新版，或从当前桶派生独立的桶，可以直接使用 SQL。以下示例在租户身份下执行。"
 weight: 20
+icon: fa-solid fa-terminal
 ---
-
-要把历史内容恢复为最新版，或从当前桶派生独立的桶，可以直接使用 SQL。以下示例在租户身份下执行。
 
 ## 写入、恢复与分叉 {#example}
 
@@ -31,4 +30,4 @@ COMMIT;
 | `fork_bucket(p_source_bucket text, p_destination_bucket text, p_destination_config jsonb)` | `bigint` | `p_destination_config = NULL` | 返回复制的 latest 条目数。 |
 {.fields meta="type default"}
 
-[完整 S3 / SQL 操作对照](/spec/pgs3/api-sql-mapping/)
+[完整 S3 / SQL 操作对照](/zh/spec/pgs3/api-sql-mapping/)

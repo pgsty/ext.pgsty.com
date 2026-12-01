@@ -2,9 +2,8 @@
 title: "Literal replacement"
 description: "Rewrite matched spans in a single pass. Use a replacement-bearing dictionary when overlapping terms must follow a deterministic policy."
 weight: 30
+icon: fa-solid fa-arrows-rotate
 ---
-
-Rewrite matched spans in a single pass. Use a replacement-bearing dictionary when overlapping terms must follow a deterministic policy.
 
 ## Rewrite a value {#example}
 

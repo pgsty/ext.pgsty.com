@@ -2,9 +2,8 @@
 title: "字面替换"
 description: "为规则指定替换值，即可按确定的顺序改写重叠片段。一次调用只处理原输入中的命中。"
 weight: 30
+icon: fa-solid fa-arrows-rotate
 ---
-
-为规则指定替换值，即可按确定的顺序改写重叠片段。一次调用只处理原输入中的命中。
 
 ## 改写输入 {#example}
 

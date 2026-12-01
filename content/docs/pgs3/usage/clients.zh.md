@@ -2,9 +2,8 @@
 title: "接入 S3 客户端"
 description: "客户端使用 SigV4 签名与路径式寻址，并显式指定 pgs3 端点。以下命令沿用快速上手创建的租户凭据。"
 weight: 10
+icon: fa-solid fa-plug
 ---
-
-客户端使用 SigV4 签名与路径式寻址，并显式指定 pgs3 端点。以下命令沿用快速上手创建的租户凭据。
 
 ## 环境变量 {#environment}
 

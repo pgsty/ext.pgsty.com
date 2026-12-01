@@ -2,9 +2,8 @@
 title: "使用指南"
 description: ""
 weight: 30
+icon: fa-solid fa-book-open-reader
 ---
-
-<!-- 说明适用任务和场景。 -->
 
 ## 工作原理 {#mechanism}
 

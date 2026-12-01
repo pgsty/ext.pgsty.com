@@ -2,9 +2,8 @@
 title: "Scan application tables"
 description: "Apply a single machine to a set of candidate rows. Preserve the rule ID and build identity if hits will later be audited or used for reverse lookup."
 weight: 40
+icon: fa-solid fa-table-list
 ---
-
-Apply a single machine to a set of candidate rows. Preserve the rule ID and build identity if hits will later be audited or used for reverse lookup.
 
 ## Filter and enumerate {#scan}
 

@@ -2,9 +2,8 @@
 title: "Find literal matches"
 description: "Use contains to filter rows and matches to enumerate occurrences. Choose a leftmost policy when a span must belong to a single rule."
 weight: 20
+icon: fa-solid fa-magnifying-glass
 ---
-
-Use `contains` to filter rows and `matches` to enumerate occurrences. Choose a leftmost policy when a span must belong to a single rule.
 
 ## Read hit positions {#hits}
 

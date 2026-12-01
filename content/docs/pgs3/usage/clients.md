@@ -2,9 +2,8 @@
 title: "Connect S3 clients"
 description: "Point clients at the pgs3 endpoint and use SigV4 with path-style addressing. Use a tenant key and an explicit endpoint on every command."
 weight: 10
+icon: fa-solid fa-plug
 ---
-
-Point clients at the pgs3 endpoint and use SigV4 with path-style addressing. Use a tenant key and an explicit endpoint on every command.
 
 ## Client environment {#environment}
 

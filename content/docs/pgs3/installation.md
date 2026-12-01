@@ -2,9 +2,8 @@
 title: "Install and start pgs3"
 description: "Install a build for your PostgreSQL major on Linux. Choose automatic startup for a persistent endpoint or manual startup for a temporary pool in the current database."
 weight: 20
+icon: fa-solid fa-download
 ---
-
-Install a build for your PostgreSQL major on Linux. Choose automatic startup for a persistent endpoint or manual startup for a temporary pool in the current database.
 
 ## Install a package {#packages}
 

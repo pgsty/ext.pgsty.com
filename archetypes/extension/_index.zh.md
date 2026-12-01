@@ -2,9 +2,9 @@
 title: "概览"
 description: ""
 weight: 10
+icon: fa-solid fa-puzzle-piece
+sidebar_root_for: self
 ---
-
-<!-- 说明适用任务和场景。 -->
 
 ## 工作原理 {#mechanism}
 

@@ -4,6 +4,7 @@ description: "Early tags used compiled bytea values. The typed SQL API starts at
 weight: 10
 type: "blog"
 blog_index: "table"
+icon: fa-solid fa-diagram-project
 ---
 
 Early tags used compiled bytea values. The typed SQL API starts at 0.1.0; install versioned update scripts before updating a database.

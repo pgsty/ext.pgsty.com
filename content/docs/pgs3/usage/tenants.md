@@ -2,9 +2,8 @@
 title: "Manage tenants and credentials"
 description: "An S3 access key identifies a PostgreSQL tenant role. Provision this mapping as an operator and use ordinary S3 credentials for application traffic."
 weight: 30
+icon: fa-solid fa-users
 ---
-
-An S3 access key identifies a PostgreSQL tenant role. Provision this mapping as an operator and use ordinary S3 credentials for application traffic.
 
 ## Runtime and tenant roles {#roles}
 

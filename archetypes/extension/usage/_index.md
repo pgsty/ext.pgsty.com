@@ -2,9 +2,8 @@
 title: "Usage"
 description: ""
 weight: 30
+icon: fa-solid fa-book-open-reader
 ---
-
-<!-- Describe the task and when to use it. -->
 
 ## How it works {#mechanism}
 

@@ -2,9 +2,10 @@
 title: "pgs3"
 description: "Serve versioned objects through an S3 endpoint backed by PostgreSQL. Use it for tenant-isolated artifacts when application rows and object data need the same backup and recovery point."
 weight: 20
+icon: fa-solid fa-box-archive
+linkTitle: PGS3
+sidebar_root_for: self
 ---
-
-Serve versioned objects through an S3 endpoint backed by PostgreSQL. Use it for tenant-isolated artifacts when application rows and object data need the same backup and recovery point.
 
 > [!WARNING]
 > pgs3 is early alpha. Small-object GET/PUT and the 100,000-object bucket fork missed their release targets. Size your workload against the [measured limits](/docs/pgs3/limits/).

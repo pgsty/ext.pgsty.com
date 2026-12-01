@@ -2,9 +2,8 @@
 title: "使用 pgs3"
 description: "日常对象操作可走 S3。数据库内另有版本恢复、桶分叉以及凭据管理接口。"
 weight: 30
+icon: fa-solid fa-book-open-reader
 ---
-
-日常对象操作可走 S3。数据库内另有版本恢复、桶分叉以及凭据管理接口。
 
 ## 操作指南 {#guides}
 

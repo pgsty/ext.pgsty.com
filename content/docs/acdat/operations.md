@@ -2,9 +2,8 @@
 title: "Operate acdat"
 description: "Separate dictionary administration from scanning. Preserve source rules and measure the plan on representative data before rolling out a large build."
 weight: 30
+icon: fa-solid fa-screwdriver-wrench
 ---
-
-Separate dictionary administration from scanning. Preserve source rules and measure the plan on representative data before rolling out a large build.
 
 ## Privileges {#privileges}
 
@@ -28,7 +27,7 @@ Compile once outside the row loop. Narrow rows with existing indexes and use con
 
 For bulk filtering choose contains. For a large hit export, stream rows through a cursor to bound client buffering. Measure cold and warm machine-cache latency separately for point queries.
 
-[Performance measurements](/spec/acdat/performance/) · [Benchmark notes](/spec/acdat/benchmark/)
+[Performance measurements](https://github.com/pgsty/acdat/blob/v0.1.1/docs/PERFORMANCE.md) · [Benchmark notes](https://github.com/pgsty/acdat/blob/v0.1.1/docs/BENCHMARK.md)
 
 ## Diagnose errors {#errors}
 

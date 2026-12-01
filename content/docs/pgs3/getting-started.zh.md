@@ -2,9 +2,8 @@
 title: "写入并取回第一个对象版本"
 description: "这套示例会创建租户并手动启动 HTTP worker，演示对象覆盖、删除后如何取回初版。请在已安装 pgs3 文件的 Linux 临时库上执行。"
 weight: 10
+icon: fa-solid fa-rocket
 ---
-
-这套示例会创建租户并手动启动 HTTP worker，演示对象覆盖、删除后如何取回初版。请在已安装 pgs3 文件的 Linux 临时库上执行。
 
 ## 准备临时数据库 {#prepare}
 

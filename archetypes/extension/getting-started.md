@@ -2,9 +2,8 @@
 title: "Getting started"
 description: ""
 weight: 20
+icon: fa-solid fa-rocket
 ---
-
-<!-- Describe the task and when to use it. -->
 
 ## How it works {#mechanism}
 

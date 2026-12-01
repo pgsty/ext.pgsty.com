@@ -2,9 +2,8 @@
 title: "Operate an endpoint"
 description: "Run one endpoint per database and control traffic at a TLS proxy. Before accepting writes, verify worker identity, backup recovery and actual signed client requests."
 weight: 40
+icon: fa-solid fa-screwdriver-wrench
 ---
-
-Run one endpoint per database and control traffic at a TLS proxy. Before accepting writes, verify worker identity, backup recovery and actual signed client requests.
 
 ## Deployment and preflight {#preflight}
 
@@ -71,4 +70,4 @@ For TCP success with HTTP errors, compare worker state, target database and serv
 
 ## Upgrade, roll back and verify {#upgrade}
 
-Take a recoverable physical backup. Follow the [SQL update procedure](/docs/pgs3/installation/#upgrade) with a controlled outage. Restore to a compatible physical point if rollback is required. Validate listing, reads, writes, tenant isolation, backup restoration and workload performance before routing production clients. [Acceptance record](/spec/pgs3/acceptance/) · [Performance measurements](/spec/pgs3/perf/).
+Take a recoverable physical backup. Follow the [SQL update procedure](/docs/pgs3/installation/#upgrade) with a controlled outage. Restore to a compatible physical point if rollback is required. Validate listing, reads, writes, tenant isolation, backup restoration and workload performance before routing production clients. [Acceptance record](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/acceptance.md) · [Performance measurements](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/perf.md).

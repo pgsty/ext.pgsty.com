@@ -35,7 +35,7 @@ Maintain the bilingual first-party extension documentation at https://ext.pgsty.
 The docs have two readers: a person deciding whether this project is worth trusting, and an agent carrying out a task. Serve both by saying why before how, and by making every instruction executable as written.
 
 1. **Page shape**:
-   - Open with what the feature is, the problem it solves, and when to use it (or something else), in at most three sentences. Do not restate the title.
+   - Open with what the feature is, the problem it solves, and when to use it (or something else), in at most three sentences. Put that opening in `description`; OINK renders it below the title and includes it in the Markdown export. Begin the body with the next section.
    - Then: the mechanism, only as far as the reader needs it to make decisions → a minimal working example → decisions and tuning → limits → reference.
    - Each product explains its query path once. Tuning sections build on that explanation instead of listing knobs.
 
@@ -60,21 +60,21 @@ The docs have two readers: a person deciding whether this project is worth trust
    - `content/docs/acdat/getting-started.md` and `content/docs/pgs3/getting-started.md` are the reference pages for tone and structure.
 
 
-5. Verify user-facing claims against released tags, installation and upgrade SQL, sources and tests. Distinguish tested PostgreSQL majors from Pigsty package availability. Execute examples on a disposable cluster. Cite current engineering evidence in `/spec/` and immutable tag evidence in release notes. For source-only tags use a link to the tag tree. OINK release cards require a published GitHub Release.
+5. Verify user-facing claims against released tags, installation and upgrade SQL, sources and tests. Distinguish tested PostgreSQL majors from Pigsty package availability. Execute examples on a disposable cluster. Link Chinese guides to `/zh/spec/`. English guides and release notes cite the original tagged evidence. For source-only tags use a link to the tag tree. OINK release cards require a published GitHub Release.
 
 ## Engineering documents
 
-Migrate each English source in full. Keep its sections, add `source_link` to the tagged file and an “Applies to” line. Adapt links and callouts. Point user-facing definitions to `/docs/`. The Chinese spec index links to English pages. Update the engineering documents with each release that changes a design or its acceptance evidence.
+Publish engineering specifications in Chinese under `/zh/spec/` using `.zh.md` files. Translate each released source in full, preserving sections, stable heading IDs, measurements, code and the distinction between design targets and measured results. Keep `source_link` and the applicable release. Link user-facing definitions to `/zh/docs/`. Update the engineering documents with each release that changes a design or its acceptance evidence.
 
 ## Adding an extension
 
 1. Run `GOWORK=off HUGO_MODULE_WORKSPACE=off hugo new content --kind extension docs/<slug>` and complete both languages.
 2. Add bilingual `content/release/<slug>/_index` pages and the first release note.
-3. Add both languages' menu entries and command-palette shortcuts to `hugo.yaml`. Use weights 10, 20, 30 and up for extensions. About has weight 90.
+3. Add both languages' menu entries and command-palette shortcuts to `hugo.yaml`. Give each extension a descriptive `icon`, `sidebar_root_for: self` and the same weight in both languages. Use weights 10, 20, 30 and up. Give every guide and subsection an icon.
 4. Update the hero note, extension cards and capabilities in both `data/home` files.
 5. Add the extension to the docs index in each language.
 6. Add the SQL name to `EXTENSIONS` in `bin/sync_download.py`. Run `make sync-download`.
-7. When engineering sources exist, add `content/spec/<slug>/`, links on `/zh/spec/` and an English Spec menu entry.
+7. When engineering sources exist, add Chinese pages in `content/spec/<slug>/`, link them from `/zh/spec/` and add the corresponding Chinese menu entry.
 8. Move the extension's docs to the site. Link the concise repository README to its guides and release notes.
 9. Run `make check`.
 

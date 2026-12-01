@@ -2,9 +2,8 @@
 title: "快速上手"
 description: ""
 weight: 20
+icon: fa-solid fa-rocket
 ---
-
-<!-- 说明适用任务和场景。 -->
 
 ## 工作原理 {#mechanism}
 

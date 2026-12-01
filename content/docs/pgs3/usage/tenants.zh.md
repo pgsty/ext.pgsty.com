@@ -2,9 +2,8 @@
 title: "管理租户与凭据"
 description: "访问密钥映射到 PostgreSQL 租户角色。由运维角色建立映射，应用只使用自己的 S3 凭据。"
 weight: 30
+icon: fa-solid fa-users
 ---
-
-访问密钥映射到 PostgreSQL 租户角色。由运维角色建立映射，应用只使用自己的 S3 凭据。
 
 ## 运行角色与租户身份 {#roles}
 

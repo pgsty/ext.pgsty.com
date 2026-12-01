@@ -2,9 +2,8 @@
 title: "opencc SQL reference"
 description: "Qualify the following names with opencc. Conversion, detection and inspection use the dictionaries embedded in the installed release."
 weight: 30
+icon: fa-solid fa-book-bookmark
 ---
-
-Qualify the following names with `opencc`. Conversion, detection and inspection use the dictionaries embedded in the installed release.
 
 ## Conversion functions {#conversion}
 
