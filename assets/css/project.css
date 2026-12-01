@@ -1,0 +1,120 @@
+:root {
+  --pgx-green: #2f9e4f;
+  --pgx-blue: #2456b8;
+  --pgx-orange: #e8590c;
+  --pgx-purple: #7c3aed;
+  --pgx-red: #d21f3c;
+  --pgx-amber: #b97e0c;
+  --pgx-teal: #0f9e99;
+}
+
+:root[data-bs-theme=dark] {
+  --pgx-green: #38b85e;
+  --pgx-blue: #5c8df6;
+  --pgx-orange: #f57c38;
+  --pgx-purple: #a374f7;
+  --pgx-red: #e85d6f;
+  --pgx-amber: #d89b28;
+  --pgx-teal: #25bdb8;
+}
+
+.pgx-b {
+  --pgx-seg: var(--bs-secondary-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 6px;
+  background: var(--bs-body-bg);
+  color: var(--bs-secondary-color);
+  font-family: var(--td-code-font-family);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  vertical-align: 0.04em;
+  white-space: nowrap;
+}
+.pgx-b--hued {
+  border-color: color-mix(in srgb, var(--pgx-seg) 38%, var(--bs-border-color));
+  background: color-mix(in srgb, var(--pgx-seg) 9%, var(--bs-body-bg));
+  color: var(--pgx-seg);
+}
+.pgx-b--flat {
+  border-color: transparent;
+  background: var(--bs-secondary-bg);
+}
+.pgx-b--mono {
+  font-size: 0.77rem;
+  letter-spacing: -0.01em;
+}
+.pgx-b--gray {
+  --pgx-seg: var(--bs-secondary-color);
+}
+.pgx-b--blue {
+  --pgx-seg: var(--pgx-blue);
+}
+.pgx-b--green {
+  --pgx-seg: var(--pgx-green);
+}
+.pgx-b--orange {
+  --pgx-seg: var(--pgx-orange);
+}
+.pgx-b--purple {
+  --pgx-seg: var(--pgx-purple);
+}
+.pgx-b--red {
+  --pgx-seg: var(--pgx-red);
+}
+.pgx-b--yellow, .pgx-b--amber {
+  --pgx-seg: var(--pgx-amber);
+}
+.pgx-b--teal {
+  --pgx-seg: var(--pgx-teal);
+}
+
+a.pgx-b {
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+a.pgx-b:hover, a.pgx-b:focus-visible {
+  border-color: color-mix(in srgb, var(--pgx-seg) 65%, var(--bs-border-color));
+  background: color-mix(in srgb, var(--pgx-seg) 15%, var(--bs-body-bg));
+  color: var(--bs-emphasis-color);
+  text-decoration: none;
+}
+
+.pgx-vers {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: 0.04em;
+  white-space: nowrap;
+}
+
+.pgx-v {
+  min-width: 2.15em;
+  padding: 1px 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family: var(--td-code-font-family);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+.pgx-v--green {
+  border-color: color-mix(in srgb, var(--pgx-green) 36%, var(--bs-border-color));
+  background: color-mix(in srgb, var(--pgx-green) 10%, var(--bs-body-bg));
+  color: var(--pgx-green);
+}
+.pgx-v--red {
+  border-color: color-mix(in srgb, var(--pgx-red) 32%, var(--bs-border-color));
+  background: color-mix(in srgb, var(--pgx-red) 8%, var(--bs-body-bg));
+  color: var(--pgx-red);
+}
+.pgx-v--gray {
+  border-color: var(--bs-border-color);
+  background: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}

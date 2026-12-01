@@ -1,0 +1,433 @@
+#=======================================#
+# Basics
+#=======================================#
+baseURL: https://ext.pgsty.com/
+title: PGSTY Extensions
+defaultContentLanguage: en
+defaultContentLanguageInSubdir: false
+enableRobotsTXT: true
+enableGitInfo: true
+hasCJKLanguage: true
+capitalizeListTitles: false
+timeZone: UTC
+
+pagination:
+  pagerSize: 20
+
+services:
+  googleAnalytics:
+    id: "" # TODO: new GA4 stream
+
+frontmatter:
+  lastmod:
+    - lastmod
+    - ":git"
+    - date
+    - publishDate
+
+#=======================================#
+# Hugo Module
+#=======================================#
+module:
+  proxy: direct
+  imports:
+    - path: github.com/pgsty/oink
+
+#=======================================#
+# Languages and navigation
+#=======================================#
+languages:
+  en:
+    label: English
+    locale: en-US
+    weight: 1
+    title: PGSTY Extensions
+    params:
+      description: Documentation for PostgreSQL extensions developed and maintained by PGSTY.
+      ui:
+        command_palette:
+          commands:
+          - id: acdat_getting-started
+            title: acdat · Getting started
+            url: "/docs/acdat/getting-started/"
+            icon: fa-solid fa-book
+            keywords:
+            - acdat
+            - getting-started
+            - Getting started
+          - id: acdat_reference
+            title: acdat · Reference
+            url: "/docs/acdat/reference/"
+            icon: fa-solid fa-book
+            keywords:
+            - acdat
+            - reference
+            - Reference
+          - id: pgs3_getting-started
+            title: pgs3 · Getting started
+            url: "/docs/pgs3/getting-started/"
+            icon: fa-solid fa-book
+            keywords:
+            - pgs3
+            - getting-started
+            - Getting started
+          - id: pgs3_reference
+            title: pgs3 · Reference
+            url: "/docs/pgs3/reference/"
+            icon: fa-solid fa-book
+            keywords:
+            - pgs3
+            - reference
+            - Reference
+          - id: opencc_installation
+            title: opencc · Getting started
+            url: "/docs/opencc/installation/"
+            icon: fa-solid fa-book
+            keywords:
+            - opencc
+            - installation
+            - Getting started
+          - id: opencc_reference
+            title: opencc · Reference
+            url: "/docs/opencc/reference/"
+            icon: fa-solid fa-book
+            keywords:
+            - opencc
+            - reference
+            - Reference
+          - id: download
+            title: Download
+            url: "/download/"
+            icon: fa-solid fa-download
+          - id: release
+            title: Release
+            url: "/release/"
+            icon: fa-solid fa-tags
+    menu:
+      main:
+      - identifier: docs
+        name: Docs
+        weight: 10
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs"
+      - identifier: download
+        name: Download
+        weight: 20
+        params:
+          icon: fa-solid fa-download
+        pageRef: "/download"
+      - identifier: blog
+        name: Blog
+        weight: 30
+        params:
+          icon: fa-solid fa-pen
+        pageRef: "/blog"
+      - identifier: release
+        name: Release
+        weight: 40
+        params:
+          icon: fa-solid fa-tags
+        pageRef: "/release"
+      - identifier: spec
+        name: Spec
+        weight: 50
+        params:
+          icon: fa-solid fa-file-code
+        pageRef: "/spec"
+      - identifier: docs-acdat
+        name: acdat
+        weight: 10
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs/acdat"
+        parent: docs
+      - identifier: docs-pgs3
+        name: pgs3
+        weight: 20
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs/pgs3"
+        parent: docs
+      - identifier: docs-opencc
+        name: opencc
+        weight: 30
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs/opencc"
+        parent: docs
+      - identifier: about
+        name: About
+        weight: 90
+        params:
+          icon: fa-solid fa-circle-info
+        pageRef: "/docs/about"
+        parent: docs
+      - identifier: spec-acdat
+        name: acdat
+        weight: 10
+        params:
+          icon: fa-solid fa-file-code
+        pageRef: "/spec/acdat"
+        parent: spec
+      - identifier: spec-pgs3
+        name: pgs3
+        weight: 20
+        params:
+          icon: fa-solid fa-file-code
+        pageRef: "/spec/pgs3"
+        parent: spec
+      - identifier: github
+        name: GitHub
+        weight: 70
+        params:
+          icon: fa-solid fa-code
+        url: https://github.com/pgsty
+  zh:
+    label: 简体中文
+    locale: zh-CN
+    weight: 2
+    title: PGSTY 扩展
+    params:
+      description: PGSTY 开发与维护的 PostgreSQL 扩展文档。
+      ui:
+        command_palette:
+          commands:
+          - id: acdat_getting-started
+            title: acdat · 入门
+            url: "/zh/docs/acdat/getting-started/"
+            icon: fa-solid fa-book
+            keywords:
+            - acdat
+            - getting-started
+            - 入门
+          - id: acdat_reference
+            title: acdat · 参考
+            url: "/zh/docs/acdat/reference/"
+            icon: fa-solid fa-book
+            keywords:
+            - acdat
+            - reference
+            - 参考
+          - id: pgs3_getting-started
+            title: pgs3 · 入门
+            url: "/zh/docs/pgs3/getting-started/"
+            icon: fa-solid fa-book
+            keywords:
+            - pgs3
+            - getting-started
+            - 入门
+          - id: pgs3_reference
+            title: pgs3 · 参考
+            url: "/zh/docs/pgs3/reference/"
+            icon: fa-solid fa-book
+            keywords:
+            - pgs3
+            - reference
+            - 参考
+          - id: opencc_installation
+            title: opencc · 入门
+            url: "/zh/docs/opencc/installation/"
+            icon: fa-solid fa-book
+            keywords:
+            - opencc
+            - installation
+            - 入门
+          - id: opencc_reference
+            title: opencc · 参考
+            url: "/zh/docs/opencc/reference/"
+            icon: fa-solid fa-book
+            keywords:
+            - opencc
+            - reference
+            - 参考
+          - id: download
+            title: 下载
+            url: "/zh/download/"
+            icon: fa-solid fa-download
+          - id: release
+            title: 发布
+            url: "/zh/release/"
+            icon: fa-solid fa-tags
+    menu:
+      main:
+      - identifier: docs
+        name: 文档
+        weight: 10
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs"
+      - identifier: download
+        name: 下载
+        weight: 20
+        params:
+          icon: fa-solid fa-download
+        pageRef: "/download"
+      - identifier: blog
+        name: 博客
+        weight: 30
+        params:
+          icon: fa-solid fa-pen
+        pageRef: "/blog"
+      - identifier: release
+        name: 发布
+        weight: 40
+        params:
+          icon: fa-solid fa-tags
+        pageRef: "/release"
+      - identifier: spec
+        name: 工程文档
+        weight: 50
+        params:
+          icon: fa-solid fa-file-code
+        pageRef: "/spec"
+      - identifier: docs-acdat
+        name: acdat
+        weight: 10
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs/acdat"
+        parent: docs
+      - identifier: docs-pgs3
+        name: pgs3
+        weight: 20
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs/pgs3"
+        parent: docs
+      - identifier: docs-opencc
+        name: opencc
+        weight: 30
+        params:
+          icon: fa-solid fa-book
+        pageRef: "/docs/opencc"
+        parent: docs
+      - identifier: about
+        name: 关于
+        weight: 90
+        params:
+          icon: fa-solid fa-circle-info
+        pageRef: "/docs/about"
+        parent: docs
+      - identifier: github
+        name: GitHub
+        weight: 70
+        params:
+          icon: fa-solid fa-code
+        url: https://github.com/pgsty
+taxonomies:
+  tags: tags
+  author: authors
+
+permalinks:
+  blog: '/:sections/:contentbasename/'
+
+#=======================================#
+# Markdown and syntax highlighting
+#=======================================#
+markup:
+  goldmark:
+    parser:
+      wrapStandAloneImageWithinParagraph: false
+      attribute:
+        block: true
+      autoHeadingID: true
+      autoHeadingIDType: github
+    renderer:
+      unsafe: true
+    extensions:
+      footnote: true
+      linkify: true
+      table: true
+      taskList: true
+      typographer: true
+      passthrough:
+        enable: true
+        delimiters:
+          inline:
+            - ['\(', '\)']
+          block:
+            - ['$$', '$$']
+            - ['\[', '\]']
+  highlight:
+    style: tango
+    codeFences: true
+    noClasses: false
+  tableOfContents:
+    startLevel: 2
+    endLevel: 4
+
+#=======================================#
+# Outputs
+#=======================================#
+outputs:
+  home: [HTML, RSS, markdown, LLMS]
+  page: [HTML, markdown]
+  section: [HTML, RSS, print, markdown]
+
+#=======================================#
+# Site parameters
+#=======================================#
+params:
+  description: "PostgreSQL extensions developed and maintained by PGSTY."
+  logo: img/pgsty-ext.svg
+  copyright:
+    authors: '[PGSTY](https://pigsty.io/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)'
+    from_year: 2026
+    url: https://pigsty.io/
+
+  page_width: normal
+  time_format_blog: 2006-01-02
+  time_format_default: 2006-01-02
+  footer_icp: ""
+
+  archived_version: false
+  github_repo: https://github.com/pgsty/ext.pgsty.com
+  github_branch: main
+
+  offline_search: true
+  offline_search_index: content
+  offline_search_summary_length: 90
+  offline_search_max_results: 10
+  highlight_classes: true
+
+  comments:
+    enable: false
+
+  ui:
+    compare: true
+    preset: paper
+    preset_menu: [paper, slate, github, ink, news, terminal]
+    shell_types: [docs, blog]
+    quick_links: [docs, blog]
+    sidebar_icon_policy: all
+    typography: technical
+    breadcrumb: true
+    navbar_logo: true
+    navbar_translucent_over_cover_disable: false
+    navbar_theme: dark
+    sidebar_menu_compact: true
+    sidebar_menu_foldable: true
+    sidebar_menu_truncate: 2000
+    sidebar_cache_limit: 1000
+    sidebar_root_enabled: true
+    sidebar_expand_levels: 2
+    dark_mode: true
+    scroll_spy: false
+    sidebar_root_menu: true
+    sidebar_width_min: 220
+    sidebar_width_max: 480
+    sidebar_item_overflow: ellipsis
+    page_context_menu:
+      enable: true
+      assistant_links: false
+      links: []
+    feedback:
+      enable: false
+    reading_time: false
+    section_index: cards
+    blog_index: cards
+    blog_index_columns: 3
+    blog_index_toggle: true
+    blog_index_size: 18
+    backlinks: true

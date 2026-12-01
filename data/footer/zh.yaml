@@ -1,0 +1,21 @@
+brand:
+  name: PGSTY 扩展
+  tagline: PGSTY 维护的 PostgreSQL 扩展
+columns:
+- title: 文档
+  links:
+  - label: acdat
+    url: docs/acdat/
+  - label: pgs3
+    url: docs/pgs3/
+  - label: opencc
+    url: docs/opencc/
+- title: 项目
+  links:
+  - label: 发布说明
+    url: release/
+  - label: 工程文档
+    url: spec/
+  - label: PGEXT.CLOUD
+    url: https://pgext.cloud/
+    external: true

@@ -1,0 +1,21 @@
+brand:
+  name: PGSTY Extensions
+  tagline: PostgreSQL extensions maintained by PGSTY
+columns:
+- title: Documentation
+  links:
+  - label: acdat
+    url: docs/acdat/
+  - label: pgs3
+    url: docs/pgs3/
+  - label: opencc
+    url: docs/opencc/
+- title: Project
+  links:
+  - label: Release notes
+    url: release/
+  - label: Engineering documents
+    url: spec/
+  - label: PGEXT.CLOUD
+    url: https://pgext.cloud/
+    external: true

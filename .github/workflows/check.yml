@@ -1,0 +1,47 @@
+name: Docs Check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build and check links
+    runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
+      HUGO_MODULE_WORKSPACE: "off"
+      GO_VERSION: "1.27.4"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Install Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.170.1"
+          extended: true
+
+      - name: Record Hugo version
+        run: hugo version
+
+      - name: Run site checks
+        run: make check

@@ -1,0 +1,148 @@
+sections:
+- hero
+- type: cards
+  key: extensions
+- capabilities
+- type: cards
+  key: suites
+- steps
+- faq
+- cta
+hero:
+  eyebrow: PostgreSQL extensions built and maintained by PGSTY
+  title_lines:
+  - PGSTY EXTENSIONS
+  title_size: 4rem
+  lead: PGSTY develops acdat, pgs3 and pg_opencc for PostgreSQL. The Vchord and Mooncake suites have their own documentation.
+  note: acdat 0.1.1 · pgs3 0.1.2 · opencc 0.1.0 · Apache-2.0
+  actions:
+  - label: Docs
+    url: "/docs/"
+    style: primary
+  - label: Download
+    url: "/download/"
+    style: ghost
+  - label: Release
+    url: "/release/"
+    style: ghost
+extensions:
+  title: First-party extensions
+  items:
+  - title: acdat
+    icon: fa-solid fa-code-branch
+    desc: Compile literal rules once and match or replace them in text and bytea.
+    meta: v0.1.1 · CI PG14–18
+    url: "/docs/acdat/"
+    label: Read docs
+  - title: pgs3
+    icon: fa-solid fa-box-archive
+    desc: Serve versioned S3 objects from PostgreSQL through a signed HTTP endpoint.
+    meta: v0.1.2 · Acceptance PG17–19
+    url: "/docs/pgs3/"
+    label: Read docs
+  - title: pg_opencc (opencc)
+    icon: fa-solid fa-language
+    desc: Convert Chinese character forms and regional vocabulary with embedded OpenCC dictionaries.
+    meta: v0.1.0 · CI PG14–18
+    url: "/docs/opencc/"
+    label: Read docs
+capabilities:
+  title: Try the SQL
+  items:
+  - title: Find a literal in one scan
+    url: "/docs/acdat/getting-started/"
+    value: The result is true because “cat” occurs at the start of “catalog”.
+    visual:
+      type: code
+      title: acdat · SQL
+      lines:
+      - text: SELECT acdat.contains('catalog entry',
+      - text: "  acdat.compile(ARRAY['cat','dog'])) AS found;"
+  - title: Check the installed SQL version
+    url: "/docs/pgs3/installation/"
+    value: Connect to the endpoint database to read its catalog version before an upgrade.
+    visual:
+      type: code
+      title: pgs3 · SQL
+      lines:
+      - text: SELECT pgs3.extension_version();
+  - title: Convert a Taiwan phrase
+    url: "/docs/opencc/usage/"
+    value: The phrase-aware config returns 安裝記憶體模組.
+    visual:
+      type: code
+      title: opencc · SQL
+      lines:
+      - text: SELECT opencc.s2twp('安装内存条');
+suites:
+  title: Extension suites
+  columns: 3
+  items:
+  - title: vchord
+    desc: Approximate nearest-neighbor indexes for pgvector types.
+    url: https://vchord.pgsty.com/docs/vchord/
+    external: true
+    label: Suite docs
+  - title: vchord_bm25
+    desc: BM25 ranking for PostgreSQL full-text search.
+    url: https://vchord.pgsty.com/docs/bm25/
+    external: true
+    label: Suite docs
+  - title: pg_tokenizer
+    desc: Tokenize multilingual text inside PostgreSQL.
+    url: https://vchord.pgsty.com/docs/tokenizer/
+    external: true
+    label: Suite docs
+  - title: pg_mooncake
+    desc: Query an Iceberg mirror of a PostgreSQL table.
+    url: https://mooncake.pgsty.com/docs/intro/
+    external: true
+    label: Suite docs
+  - title: moonlink
+    desc: Apply logical replication changes to Iceberg tables.
+    url: https://mooncake.pgsty.com/docs/intro/moonlink/
+    external: true
+    label: Suite docs
+  - title: duckdb_mooncake
+    desc: Scan Parquet and recent in-memory changes together.
+    url: https://mooncake.pgsty.com/docs/intro/duckdb-mooncake/
+    external: true
+    label: Suite docs
+steps:
+  title: Install with Pigsty packages
+  items:
+  - title: Configure the repository
+    cmd:
+      code: pig repo add pgsql -u
+  - title: Install extension files
+    cmd:
+      code: pig ext add acdat pgs3 opencc
+  - title: Enable each SQL extension
+    desc: For automatic pgs3 startup, preload pgs3, enable its launcher and restart PostgreSQL. A manual pool can be started with pgs3.start().
+    cmd:
+      code: |-
+        CREATE EXTENSION acdat;
+        CREATE EXTENSION pgs3;
+        CREATE EXTENSION opencc;
+faq:
+  title: Maintenance and compatibility
+  items:
+  - question: Who maintains the extensions?
+    answer: PGSTY develops acdat, pgs3 and pg_opencc. PGSTY also maintains the Vchord and Mooncake forks.
+  - question: Which PostgreSQL majors can I use?
+    answer: The extension cards give the tested majors. The [download matrix](/download/) lists the available packages separately for each platform.
+  - question: Which licenses apply?
+    answer: Current first-party extension releases use Apache-2.0. This documentation uses CC BY 4.0. See [licenses](/docs/about/#licenses) for bundled dependencies.
+  - question: Where should I report a problem?
+    answer: Use the relevant extension’s issue tracker and include the PostgreSQL major, extension version and an example. [Project links](/docs/about/#support).
+  - question: Where is the old extension catalog?
+    answer: The package and extension catalog is available at [PGEXT.CLOUD](https://pgext.cloud/).
+cta:
+  title: Choose an extension for your database
+  actions:
+  - label: Browse documentation
+    url: "/docs/"
+    style: primary
+  - label: Find packages
+    url: "/download/"
+    style: ghost
