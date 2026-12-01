@@ -13,7 +13,7 @@ hero:
   title_lines:
   - PGSTY EXTENSIONS
   title_size: 4rem
-  lead: 这里收录 PGSTY 自主开发的 acdat、pgs3、pg_opencc，并提供 PGSTY 接手维护的 Vchord 和 Mooncake 系列文档入口。
+  lead: 这里收录 PGSTY 自主开发的 acdat、pgs3、opencc，并提供 PGSTY 接手维护的 vchord 和 mooncake 系列文档入口。
   note: acdat 0.1.1 · pgs3 0.1.2 · opencc 0.1.0 · Apache-2.0
   actions:
   - label: 文档
@@ -30,45 +30,46 @@ extensions:
   items:
   - title: acdat
     icon: fa-solid fa-code-branch
-    desc: 将一组字面规则编译为字典，在文本或二进制数据中匹配、替换。
+    desc: 将字面规则一次性编译为自动机，单趟扫描完成文本与二进制数据的匹配和替换。
     meta: v0.1.1 · CI PG14–18
     url: "/zh/docs/acdat/"
     label: 查看文档
   - title: pgs3
     icon: fa-solid fa-box-archive
-    desc: 通过签名 HTTP 接口读写对象，在 PostgreSQL 中保存版本与载荷。
+    desc: 让 PostgreSQL 直接提供带版本控制的 S3 对象存储接口，支持 SQL 事务、桶分叉与 RLS 隔离。
     meta: v0.1.2 · 发布验收 PG17–19
     url: "/zh/docs/pgs3/"
     label: 查看文档
-  - title: pg_opencc (opencc)
+  - title: opencc
     icon: fa-solid fa-language
-    desc: 使用内置 OpenCC 词典转换简繁字形、地区用字与词汇。
+    desc: 使用内置 OpenCC 词典在库内完成中文简繁转换、两岸三地词汇本地化与歧义排查。
     meta: v0.1.0 · CI PG14–18
     url: "/zh/docs/opencc/"
     label: 查看文档
 capabilities:
   title: 在数据库中试用
   items:
-  - title: 一次扫描判断命中
+  - title: 一次扫描完成匹配与脱敏
     url: "/zh/docs/acdat/getting-started/"
-    value: catalog 的开头命中 cat，结果为真。
+    value: 编译词典后一趟扫描完成替换，不会二次重扫已替换结果。
     visual:
       type: code
       title: acdat · SQL
       lines:
-      - text: SELECT acdat.contains('catalog entry',
-      - text: "  acdat.compile(ARRAY['cat','dog'])) AS found;"
-  - title: 查看已安装的对象服务版本
-    url: "/zh/docs/pgs3/installation/"
-    value: 在端点所属数据库查询目录版本，再决定是否升级。
+      - text: SELECT acdat.replace('发现病毒特征码',
+      - text: "  acdat.compile(ARRAY['病毒','特征码'], ARRAY[1,2]::bigint[], ARRAY['[V]','[S]']));"
+  - title: 在 SQL 中读写版本化对象
+    url: "/zh/docs/pgs3/getting-started/"
+    value: 对象直接存入 PostgreSQL，既可用 SQL 事务读写，也可用 mc 或 rclone 经 S3 接口访问。
     visual:
       type: code
       title: pgs3 · SQL
       lines:
-      - text: SELECT pgs3.extension_version();
-  - title: 转换台湾用语
-    url: "/zh/docs/opencc/usage/"
-    value: s2twp 按词汇转换，结果为「安裝記憶體模組」。
+      - text: SELECT pgs3.put('artifacts', 'notes/hello.txt', convert_to('hello', 'UTF8'));
+      - text: SELECT convert_from((pgs3.get('artifacts', 'notes/hello.txt')).body, 'UTF8');
+  - title: 按台湾用语转换词组
+    url: "/zh/docs/opencc/getting-started/"
+    value: s2twp 按上下文词汇转换，结果为「安裝記憶體模組」。
     visual:
       type: code
       title: opencc · SQL
@@ -128,13 +129,13 @@ faq:
   title: 维护与兼容性
   items:
   - question: 谁在维护这些项目？
-    answer: acdat、pgs3、pg_opencc 由 PGSTY 开发维护；Vchord 和 Mooncake 系列由 PGSTY 接手维护。
+    answer: acdat、pgs3、opencc（源码仓库 pg_opencc）由 PGSTY 开发维护；vchord 和 mooncake 系列由 PGSTY 接手维护。
   - question: 如何判断 PG 版本是否可用？
     answer: 卡片列出实际测试版本。请另查[下载矩阵](/zh/download/)，确认目标系统与 CPU 是否有包。
   - question: 采用什么许可证？
-    answer: 三个自主扩展的当前版本均为 Apache-2.0，站点文档采用 CC BY 4.0。pg_opencc 捆绑组件的许可见 [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE)。
+    answer: 三个自主扩展的当前版本均为 Apache-2.0，站点文档采用 CC BY 4.0。opencc 捆绑组件的许可见 [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE)。
   - question: 在哪里反馈问题？
-    answer: 在对应仓库提交问题，附 PostgreSQL 版本、扩展版本和复现示例。[acdat](https://github.com/pgsty/acdat/issues) · [pgs3](https://github.com/pgsty/pgs3/issues) · [pg_opencc](https://github.com/pgsty/pg_opencc/issues)
+    answer: 在对应仓库提交问题，附 PostgreSQL 版本、扩展版本和复现示例。[acdat](https://github.com/pgsty/acdat/issues) · [pgs3](https://github.com/pgsty/pgs3/issues) · [opencc](https://github.com/pgsty/pg_opencc/issues)
   - question: 原来的扩展目录去了哪里？
     answer: 公共软件包与扩展目录可在 [PGEXT.CLOUD](https://pgext.cloud/) 查阅。
 cta:

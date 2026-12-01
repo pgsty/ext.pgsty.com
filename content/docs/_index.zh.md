@@ -1,6 +1,6 @@
 ---
-title: "扩展文档"
-description: "这里收录 PGSTY 自主开发的 acdat、pgs3、pg_opencc，并提供 PGSTY 接手维护的 Vchord 和 Mooncake 系列文档入口。"
+title: "文档"
+description: "这里收录 PGSTY 自主开发的 acdat、pgs3、opencc，并提供 PGSTY 接手维护的 vchord 和 mooncake 系列文档入口。"
 weight: 10
 type: "docs"
 sidebar_root_for: "self"
@@ -13,13 +13,13 @@ icon: fa-solid fa-book-open
 
 {{< cards >}}
 {{< card title="acdat" link="/zh/docs/acdat/" icon="fa-solid fa-diagram-project" badge="v0.1.1" >}}
-将一组字面规则编译为字典，在文本或二进制数据中匹配、替换。
+将字面规则一次性编译为自动机，单趟扫描完成文本与二进制数据的匹配和替换。
 {{< /card >}}
 {{< card title="pgs3" link="/zh/docs/pgs3/" icon="fa-solid fa-box-archive" badge="v0.1.2" >}}
-通过签名 HTTP 接口读写对象，在 PostgreSQL 中保存版本与载荷。
+让 PostgreSQL 直接提供带版本控制的 S3 对象存储接口，支持 SQL 事务、桶分叉与 RLS 隔离。
 {{< /card >}}
-{{< card title="pg_opencc (opencc)" link="/zh/docs/opencc/" icon="fa-solid fa-language" badge="v0.1.0" >}}
-使用内置 OpenCC 词典转换简繁字形、地区用字与词汇。
+{{< card title="opencc" link="/zh/docs/opencc/" icon="fa-solid fa-language" badge="v0.1.0" >}}
+使用内置 OpenCC 词典在库内完成中文简繁转换、两岸三地词汇本地化与歧义排查。
 {{< /card >}}
 {{< /cards >}}
 

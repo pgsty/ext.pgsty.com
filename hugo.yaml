@@ -55,6 +55,22 @@ languages:
             - acdat
             - getting-started
             - Getting started
+          - id: acdat_examples
+            title: acdat · Examples
+            url: "/docs/acdat/examples/"
+            icon: fa-solid fa-code
+            keywords:
+            - acdat
+            - examples
+            - workflows
+          - id: acdat_performance
+            title: acdat · Performance
+            url: "/docs/acdat/performance/"
+            icon: fa-solid fa-gauge-high
+            keywords:
+            - acdat
+            - performance
+            - benchmark
           - id: acdat_reference
             title: acdat · Reference
             url: "/docs/acdat/reference/"
@@ -71,6 +87,24 @@ languages:
             - pgs3
             - getting-started
             - Getting started
+          - id: pgs3_clients
+            title: pgs3 · S3 clients
+            url: "/docs/pgs3/clients/"
+            icon: fa-solid fa-plug
+            keywords:
+            - pgs3
+            - clients
+            - mc
+            - rclone
+          - id: pgs3_performance
+            title: pgs3 · Performance
+            url: "/docs/pgs3/performance/"
+            icon: fa-solid fa-gauge-high
+            keywords:
+            - pgs3
+            - performance
+            - limits
+            - benchmark
           - id: pgs3_reference
             title: pgs3 · Reference
             url: "/docs/pgs3/reference/"
@@ -79,14 +113,22 @@ languages:
             - pgs3
             - reference
             - Reference
-          - id: opencc_installation
+          - id: opencc_getting-started
             title: opencc · Getting started
-            url: "/docs/opencc/installation/"
-            icon: fa-solid fa-download
+            url: "/docs/opencc/getting-started/"
+            icon: fa-solid fa-rocket
             keywords:
             - opencc
+            - getting-started
             - installation
-            - Getting started
+          - id: opencc_guide
+            title: opencc · Guide
+            url: "/docs/opencc/guide/"
+            icon: fa-solid fa-wand-magic-sparkles
+            keywords:
+            - opencc
+            - guide
+            - usage
           - id: opencc_reference
             title: opencc · Reference
             url: "/docs/opencc/reference/"
@@ -124,21 +166,21 @@ languages:
           icon: fa-solid fa-tags
         pageRef: "/release"
       - identifier: docs-acdat
-        name: ACDAT
+        name: acdat
         weight: 10
         params:
           icon: fa-solid fa-diagram-project
         pageRef: "/docs/acdat"
         parent: docs
       - identifier: docs-pgs3
-        name: PGS3
+        name: pgs3
         weight: 20
         params:
           icon: fa-solid fa-box-archive
         pageRef: "/docs/pgs3"
         parent: docs
       - identifier: docs-opencc
-        name: pg_opencc
+        name: opencc
         weight: 30
         params:
           icon: fa-solid fa-language
@@ -161,15 +203,31 @@ languages:
         command_palette:
           commands:
           - id: acdat_getting-started
-            title: acdat · 入门
+            title: acdat · 快速上手
             url: "/zh/docs/acdat/getting-started/"
             icon: fa-solid fa-rocket
             keywords:
             - acdat
             - getting-started
-            - 入门
+            - 快速上手
+          - id: acdat_examples
+            title: acdat · 实战案例
+            url: "/zh/docs/acdat/examples/"
+            icon: fa-solid fa-code
+            keywords:
+            - acdat
+            - examples
+            - 案例
+          - id: acdat_performance
+            title: acdat · 性能参考
+            url: "/zh/docs/acdat/performance/"
+            icon: fa-solid fa-gauge-high
+            keywords:
+            - acdat
+            - performance
+            - 性能
           - id: acdat_reference
-            title: acdat · 参考
+            title: acdat · 参考手册
             url: "/zh/docs/acdat/reference/"
             icon: fa-solid fa-book-bookmark
             keywords:
@@ -177,31 +235,57 @@ languages:
             - reference
             - 参考
           - id: pgs3_getting-started
-            title: pgs3 · 入门
+            title: pgs3 · 快速上手
             url: "/zh/docs/pgs3/getting-started/"
             icon: fa-solid fa-rocket
             keywords:
             - pgs3
             - getting-started
-            - 入门
+            - 快速上手
+          - id: pgs3_clients
+            title: pgs3 · 客户端接入
+            url: "/zh/docs/pgs3/clients/"
+            icon: fa-solid fa-plug
+            keywords:
+            - pgs3
+            - clients
+            - mc
+            - rclone
+          - id: pgs3_performance
+            title: pgs3 · 性能参考
+            url: "/zh/docs/pgs3/performance/"
+            icon: fa-solid fa-gauge-high
+            keywords:
+            - pgs3
+            - performance
+            - 性能
+            - 限制
           - id: pgs3_reference
-            title: pgs3 · 参考
+            title: pgs3 · 参考手册
             url: "/zh/docs/pgs3/reference/"
             icon: fa-solid fa-book-bookmark
             keywords:
             - pgs3
             - reference
             - 参考
-          - id: opencc_installation
-            title: opencc · 入门
-            url: "/zh/docs/opencc/installation/"
-            icon: fa-solid fa-download
+          - id: opencc_getting-started
+            title: opencc · 快速上手
+            url: "/zh/docs/opencc/getting-started/"
+            icon: fa-solid fa-rocket
             keywords:
             - opencc
-            - installation
-            - 入门
+            - getting-started
+            - 快速上手
+          - id: opencc_guide
+            title: opencc · 实战指南
+            url: "/zh/docs/opencc/guide/"
+            icon: fa-solid fa-wand-magic-sparkles
+            keywords:
+            - opencc
+            - guide
+            - 指南
           - id: opencc_reference
-            title: opencc · 参考
+            title: opencc · 参考手册
             url: "/zh/docs/opencc/reference/"
             icon: fa-solid fa-book-bookmark
             keywords:
@@ -237,41 +321,48 @@ languages:
           icon: fa-solid fa-tags
         pageRef: "/release"
       - identifier: spec
-        name: 工程规格
+        name: 规格
         weight: 50
         params:
           icon: fa-solid fa-file-code
         pageRef: "/spec"
       - identifier: spec-acdat
-        name: ACDAT
+        name: acdat
         weight: 10
         params:
           icon: fa-solid fa-diagram-project
         pageRef: "/spec/acdat"
         parent: spec
       - identifier: spec-pgs3
-        name: PGS3
+        name: pgs3
         weight: 20
         params:
           icon: fa-solid fa-box-archive
         pageRef: "/spec/pgs3"
         parent: spec
+      - identifier: spec-opencc
+        name: opencc
+        weight: 30
+        params:
+          icon: fa-solid fa-language
+        pageRef: "/spec/opencc"
+        parent: spec
       - identifier: docs-acdat
-        name: ACDAT
+        name: acdat
         weight: 10
         params:
           icon: fa-solid fa-diagram-project
         pageRef: "/docs/acdat"
         parent: docs
       - identifier: docs-pgs3
-        name: PGS3
+        name: pgs3
         weight: 20
         params:
           icon: fa-solid fa-box-archive
         pageRef: "/docs/pgs3"
         parent: docs
       - identifier: docs-opencc
-        name: pg_opencc
+        name: opencc
         weight: 30
         params:
           icon: fa-solid fa-language

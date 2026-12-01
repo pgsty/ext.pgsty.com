@@ -14,7 +14,7 @@ columns:
   links:
   - label: 发布说明
     url: release/
-  - label: 工程规格
+  - label: 规格
     url: spec/
   - label: PGEXT.CLOUD
     url: https://pgext.cloud/

@@ -1,5 +1,5 @@
 ---
-title: "发布说明"
+title: "发布"
 description: "按标签查阅全部已发布版本。"
 weight: 40
 type: "blog"

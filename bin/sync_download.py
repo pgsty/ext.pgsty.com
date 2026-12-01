@@ -91,8 +91,8 @@ def build_page(data: dict[str, dict[str, str]], language: str) -> str:
          if zh else "Select the extensions you use. N/A marks a combination without a package."),
     ]
     for slug in EXTENSIONS:
-        guide = "getting-started" if slug == "acdat" else "installation"
-        label = "安装指南" if zh else "Installation guide"
+        guide = "getting-started"
+        label = "快速上手" if zh else "Getting started"
         catalog = "扩展目录" if zh else "Package catalog"
         files = "软件包文件" if zh else "Package files"
         sections.extend([

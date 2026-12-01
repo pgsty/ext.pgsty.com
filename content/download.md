@@ -21,7 +21,7 @@ Select the extensions you use. N/A marks a combination without a package.
 
 ## acdat {#acdat}
 
-[Installation guide](/docs/acdat/getting-started/) · [Package catalog](https://pgext.cloud/e/acdat/)
+[Getting started](/docs/acdat/getting-started/) · [Package catalog](https://pgext.cloud/e/acdat/)
 
 | **Linux** / **PG** |                  **PG19**                   |                  **PG18**                   |                  **PG17**                   |                  **PG16**                   |                  **PG15**                   |
 |:------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|
@@ -162,7 +162,7 @@ Select the extensions you use. N/A marks a combination without a package.
 
 ## pgs3 {#pgs3}
 
-[Installation guide](/docs/pgs3/installation/) · [Package catalog](https://pgext.cloud/e/pgs3/)
+[Getting started](/docs/pgs3/getting-started/) · [Package catalog](https://pgext.cloud/e/pgs3/)
 
 | **Linux** / **PG** |                  **PG19**                   |                  **PG18**                   |                  **PG17**                   |                  **PG16**                   |                  **PG15**                   |
 |:------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|
@@ -257,7 +257,7 @@ Select the extensions you use. N/A marks a combination without a package.
 
 ## opencc {#opencc}
 
-[Installation guide](/docs/opencc/installation/) · [Package catalog](https://pgext.cloud/e/opencc/)
+[Getting started](/docs/opencc/getting-started/) · [Package catalog](https://pgext.cloud/e/opencc/)
 
 | **Linux** / **PG** |                  **PG19**                   |                  **PG18**                   |                  **PG17**                   |                  **PG16**                   |                  **PG15**                   |
 |:------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|:-------------------------------------------:|

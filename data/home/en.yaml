@@ -13,7 +13,7 @@ hero:
   title_lines:
   - PGSTY EXTENSIONS
   title_size: 4rem
-  lead: PGSTY develops acdat, pgs3 and pg_opencc for PostgreSQL. The Vchord and Mooncake suites have their own documentation.
+  lead: PGSTY develops acdat, pgs3, and opencc for PostgreSQL. The vchord and mooncake suites have their own documentation.
   note: acdat 0.1.1 · pgs3 0.1.2 · opencc 0.1.0 · Apache-2.0
   actions:
   - label: Docs
@@ -30,45 +30,46 @@ extensions:
   items:
   - title: acdat
     icon: fa-solid fa-code-branch
-    desc: Compile literal rules once and match or replace them in text and bytea.
+    desc: Compile literal rules once and match or replace them in text and bytea in a single pass.
     meta: v0.1.1 · CI PG14–18
     url: "/docs/acdat/"
     label: Read docs
   - title: pgs3
     icon: fa-solid fa-box-archive
-    desc: Serve versioned S3 objects from PostgreSQL through a signed HTTP endpoint.
+    desc: Turn PostgreSQL into a versioned S3 object endpoint with SQL transactions, bucket forks, and RLS isolation.
     meta: v0.1.2 · Acceptance PG17–19
     url: "/docs/pgs3/"
     label: Read docs
-  - title: pg_opencc (opencc)
+  - title: opencc
     icon: fa-solid fa-language
-    desc: Convert Chinese character forms and regional vocabulary with embedded OpenCC dictionaries.
+    desc: Convert Chinese scripts and regional vocabulary inside PostgreSQL with embedded OpenCC dictionaries.
     meta: v0.1.0 · CI PG14–18
     url: "/docs/opencc/"
     label: Read docs
 capabilities:
   title: Try the SQL
   items:
-  - title: Find a literal in one scan
+  - title: Scan and mask rules in one pass
     url: "/docs/acdat/getting-started/"
-    value: The result is true because “cat” occurs at the start of “catalog”.
+    value: Compiles literal patterns into an automaton and rewrites matched spans without rescanning.
     visual:
       type: code
       title: acdat · SQL
       lines:
-      - text: SELECT acdat.contains('catalog entry',
-      - text: "  acdat.compile(ARRAY['cat','dog'])) AS found;"
-  - title: Check the installed SQL version
-    url: "/docs/pgs3/installation/"
-    value: Connect to the endpoint database to read its catalog version before an upgrade.
+      - text: SELECT acdat.replace('found virus signature',
+      - text: "  acdat.compile(ARRAY['virus','signature'], ARRAY[1,2]::bigint[], ARRAY['[V]','[S]']));"
+  - title: Store and read objects in SQL
+    url: "/docs/pgs3/getting-started/"
+    value: Objects live inside PostgreSQL tables and are also reachable over S3 with mc or rclone.
     visual:
       type: code
       title: pgs3 · SQL
       lines:
-      - text: SELECT pgs3.extension_version();
-  - title: Convert a Taiwan phrase
-    url: "/docs/opencc/usage/"
-    value: The phrase-aware config returns 安裝記憶體模組.
+      - text: SELECT pgs3.put('artifacts', 'notes/hello.txt', convert_to('hello', 'UTF8'));
+      - text: SELECT convert_from((pgs3.get('artifacts', 'notes/hello.txt')).body, 'UTF8');
+  - title: Convert a regional phrase
+    url: "/docs/opencc/getting-started/"
+    value: The phrase-aware Taiwan config returns 安裝記憶體模組.
     visual:
       type: code
       title: opencc · SQL
@@ -128,13 +129,13 @@ faq:
   title: Maintenance and compatibility
   items:
   - question: Who maintains the extensions?
-    answer: PGSTY develops acdat, pgs3 and pg_opencc. PGSTY also maintains the Vchord and Mooncake forks.
+    answer: PGSTY develops acdat, pgs3, and opencc (source repo pg_opencc). PGSTY also maintains the vchord and mooncake forks.
   - question: Which PostgreSQL majors can I use?
     answer: The extension cards give the tested majors. The [download matrix](/download/) lists the available packages separately for each platform.
   - question: Which licenses apply?
-    answer: Current first-party extension releases use Apache-2.0. This documentation uses CC BY 4.0. Bundled pg_opencc dependencies are listed in its [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE).
+    answer: Current first-party extension releases use Apache-2.0. This documentation uses CC BY 4.0. Bundled opencc dependencies are listed in its [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE).
   - question: Where should I report a problem?
-    answer: Include the PostgreSQL version, extension version and a reproducer in the appropriate issue tracker. [acdat](https://github.com/pgsty/acdat/issues) · [pgs3](https://github.com/pgsty/pgs3/issues) · [pg_opencc](https://github.com/pgsty/pg_opencc/issues)
+    answer: Include the PostgreSQL version, extension version and a reproducer in the appropriate issue tracker. [acdat](https://github.com/pgsty/acdat/issues) · [pgs3](https://github.com/pgsty/pgs3/issues) · [opencc](https://github.com/pgsty/pg_opencc/issues)
   - question: Where is the old extension catalog?
     answer: The package and extension catalog is available at [PGEXT.CLOUD](https://pgext.cloud/).
 cta:

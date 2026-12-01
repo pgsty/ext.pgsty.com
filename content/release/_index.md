@@ -1,5 +1,5 @@
 ---
-title: "Release notes"
+title: "Release"
 description: "All published extension versions and their upgrade paths."
 weight: 40
 type: "blog"

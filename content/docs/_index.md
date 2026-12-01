@@ -1,6 +1,6 @@
 ---
-title: "Extension documentation"
-description: "PGSTY develops acdat, pgs3 and pg_opencc for PostgreSQL. The Vchord and Mooncake suites have their own documentation."
+title: "Docs"
+description: "PGSTY develops acdat, pgs3, and opencc for PostgreSQL. The vchord and mooncake suites have their own documentation."
 weight: 10
 type: "docs"
 sidebar_root_for: "self"
@@ -13,13 +13,13 @@ icon: fa-solid fa-book-open
 
 {{< cards >}}
 {{< card title="acdat" link="/docs/acdat/" icon="fa-solid fa-diagram-project" badge="v0.1.1" >}}
-Compile literal rules once and match or replace them in text and bytea.
+Compile literal rules once and match or replace them across text and bytea in a single pass.
 {{< /card >}}
 {{< card title="pgs3" link="/docs/pgs3/" icon="fa-solid fa-box-archive" badge="v0.1.2" >}}
-Serve versioned S3 objects from PostgreSQL through a signed HTTP endpoint.
+Turn PostgreSQL into a versioned S3 object endpoint with SQL transactions, bucket forks, and RLS isolation.
 {{< /card >}}
-{{< card title="pg_opencc (opencc)" link="/docs/opencc/" icon="fa-solid fa-language" badge="v0.1.0" >}}
-Convert Chinese character forms and regional vocabulary with embedded OpenCC dictionaries.
+{{< card title="opencc" link="/docs/opencc/" icon="fa-solid fa-language" badge="v0.1.0" >}}
+Convert Chinese scripts and regional vocabulary inside PostgreSQL with embedded OpenCC dictionaries.
 {{< /card >}}
 {{< /cards >}}
 
