@@ -14,7 +14,7 @@ icon: fa-solid fa-screwdriver-wrench
 
 <a id="preflight"></a>
 
-`SELECT pgs3.start()` 适合临时试用；生产环境应通过 `shared_preload_libraries` 注册静态启动器，使 HTTP 工作池随数据库自动拉起。
+要让 HTTP 工作进程随 PostgreSQL 启动，在 `shared_preload_libraries` 中注册启动器。更改配置前，先以超级用户连接目标实例，执行 `LOAD 'pgs3';`，确认当前服务端能够加载已安装的扩展库。
 
 1. 在 `postgresql.conf` 中添加配置（如已有其他预加载库请追加）：
 
@@ -132,9 +132,10 @@ TABLE pgs3.stats;
 
 | 现象 | 排查重点 |
 | --- | --- |
+| 加载 `pgs3.so` 时出现 `undefined symbol: heap_datum_check` | 服务端小版本低于编译该包时使用的头文件版本。使用 Pigsty 的 0.1.2 包时，请将 PG17 升到至少 17.12，或将 PG18 升到至少 18.7。 |
 | TCP 能通，但 HTTP 返回 `403` / `500` | 检查 `pgs3.worker_state`、`pgs3.target_database`，核实 `pgs3.server_role` 属性和授权是否偏离（发现偏离时 launcher 会主动停止 HTTP 监听）。 |
 | 经过 Nginx 后报 `SignatureDoesNotMatch` | 核对透传的 `Host`（含端口）、原始 URI（`proxy_pass` 不能带路径）、时钟偏差（≤ 15 分钟）、路径式寻址以及 `us-east-1` 区域。 |
-| `pgs3.upload` 中挂起上传长期不消 | 检查 5 分钟租约与 24 小时保留期，并确认 `pgs3.worker_state` 中 `gc` 进程处于 `running`。 |
+| `pgs3.upload` 中挂起上传长期不消 | 检查 5 分钟租约与 24 小时保留期，再查看 `pgs3.worker_state` 中 GC 进程的 `heartbeat_at`。两轮清理之间，进程状态为 `idle`。 |
 | 写请求返回 `503 ServiceUnavailable` | 请求落到了只读备库，检查代理路由是否指向主库。 |
 | 请求返回 `503 SlowDown` | 语句触发了 `pgs3.statement_timeout_ms`，排查锁争用或磁盘检查点抖动。 |
 
@@ -175,4 +176,4 @@ docker run -d --name pgs3-demo \
   postgres -c max_worker_processes=16 -c pgs3.listen_addr=0.0.0.0 -c pgs3.workers=2
 ```
 
-原生 Linux 编译需要 Rust ≥ 1.99.1、PostgreSQL 服务端头文件和 `cargo-pgrx` 0.20.1；执行 `make package PG_MAJOR=17` 后将产物安装至 PostgreSQL 对应目录。使用 PG17.12 或 PG18.7 头文件编译的包，要求服务端小版本不低于对应版本。
+源码构建要求 Rust ≥ 1.99.1。项目锁定了 `pgrx` 0.20.1，安装同版本的 `cargo-pgrx` 和目标 PostgreSQL 的服务端头文件。在 Linux 上执行 `make package PG_MAJOR=17`，按目标大版本调整参数，将生成的共享库、control 文件和 SQL 脚本安装到对应目录。使用 PG17.12 或 PG18.7 头文件编译的包，要求服务端小版本不低于对应版本。

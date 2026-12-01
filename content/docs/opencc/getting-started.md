@@ -12,22 +12,24 @@ aliases:
 
 ### Install from Pigsty packages
 
-CI tests PostgreSQL 14–18, and Pigsty ships packages for PostgreSQL 15–19 across Linux distributions (`pg_opencc_18` on EL, `postgresql-18-opencc` on Debian/Ubuntu). Check [Downloads](/download/#opencc) for exact platform coverage.
+Pigsty packages `opencc` for PostgreSQL 15–19 on Linux. For PG19, the RPM is `pg_opencc_19` and the Debian/Ubuntu package is `postgresql-19-opencc`. Use `opencc` with both `pig ext add` and `CREATE EXTENSION`. [Packages by distribution and architecture](/download/#opencc)
 
 ```bash
 pig repo add pgsql -u
-pig ext add opencc
+pig ext add opencc -v 19
 ```
 
 ### Or build from source (PGXS) {#source}
 
-Building from the release tag requires PostgreSQL server headers, CMake ≥ 3.12, a C++17 compiler, Python 3, and Make:
+Building from the release tag requires PostgreSQL server headers, CMake ≥ 3.12, a C++17 compiler, Python 3, and Make.
 
 ```bash
 # On RHEL / Rocky / AlmaLinux (example for PG18)
 sudo dnf install postgresql18-devel cmake gcc-c++ make python3
 export PG_CONFIG=/usr/pgsql-18/bin/pg_config
+```
 
+```bash
 # On Debian / Ubuntu (example for PG18)
 sudo apt install postgresql-server-dev-18 cmake g++ make python3
 export PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config

@@ -10,14 +10,14 @@ aliases:
 
 ## 1. Install pgs3 {#packages}
 
-Install the `pgs3` package on a Linux PostgreSQL 17–19 server (`PG16` is best effort; see [Downloads](/download/#pgs3) for platform availability):
+Across PostgreSQL 15–19, Pigsty ships pgs3 0.1.2 on Linux for PG17 (17.12+), PG18 (18.7+) and PG19. Run `SHOW server_version;` in the target database and pass its major version to `-v`. [Packages by distribution and architecture](/download/#pgs3)
 
 ```bash
 pig repo add pgsql -u
-pig ext add pgs3
+pig ext add pgs3 -v 19
 ```
 
-Need to build from source or spin up a test container instead? See [Build from source or Docker](/docs/pgs3/operations/#source).
+PG16 is a best-effort source target. The HTTP workers require PG17 or newer to connect as their `NOLOGIN` service role. [Build from source or Docker](/docs/pgs3/operations/#source)
 
 ## 2. Enable the extension and start the endpoint {#start}
 
@@ -36,21 +36,19 @@ SELECT pgs3.create_credential('PGS3DEMOKEY01', 'change-me-in-production-secret',
 SELECT pgs3.start();
 ```
 
-Confirm that the HTTP workers are listening on `127.0.0.1:9000`:
+Check how many HTTP workers are listening. With the defaults, four workers share one address and port.
 
 ```sql
-SELECT worker_kind, status, listen_addr, port
+SELECT listen_addr, port, count(*) AS http_workers
 FROM pgs3.worker_state
-ORDER BY worker_kind;
+WHERE worker_kind = 'http' AND status = 'running'
+GROUP BY listen_addr, port;
 ```
 
 ```text
- worker_kind | status  | listen_addr | port
--------------+---------+-------------+------
- gc          | running |             |
- http        | running | 127.0.0.1   | 9000
- http        | running | 127.0.0.1   | 9000
- launcher    | running |             |
+ listen_addr | port | http_workers
+-------------+------+--------------
+ 127.0.0.1   | 9000 |            4
 ```
 
 `pgs3.start()` starts a dynamic pool for the current database without editing `postgresql.conf`. For persistent endpoints that boot with PostgreSQL, see [Automatic startup](/docs/pgs3/operations/#automatic).
@@ -87,13 +85,9 @@ Using the MinIO Client (`mc`, packaged as `mcli` on some Linux distributions), r
    mc ls --versions pgs3/demo/notes/hello.txt
    ```
 
-   ```text
-   [2026-12-01 04:01:12 UTC]     0B 3 DEL v3 notes/hello.txt
-   [2026-12-01 04:01:08 UTC]    12B 2 PUT v2 notes/hello.txt
-   [2026-12-01 04:01:02 UTC]    15B 1 PUT v1 notes/hello.txt
-   ```
+   The listing shows a delete marker, the 12-byte replacement, and the original 15-byte upload.
 
-4. Recover the first revision by its version ID (`1`):
+4. Read the original upload using the version ID on its 15-byte `PUT` row. The example uses `1`. IDs come from a database-wide sequence, so use the value from your listing.
 
    ```bash
    mc cat --version-id 1 pgs3/demo/notes/hello.txt

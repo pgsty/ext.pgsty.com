@@ -14,7 +14,7 @@ For throughput benchmarks and workload boundaries, see [Performance and limits](
 
 <a id="preflight"></a>
 
-While `SELECT pgs3.start()` is convenient for quick experiments, production instances should register the static launcher through `shared_preload_libraries` so the HTTP pool starts automatically with PostgreSQL.
+To start the HTTP pool with PostgreSQL, register the launcher through `shared_preload_libraries`. Before changing the setting, connect to the target instance and run `LOAD 'pgs3';` as a superuser to check that the server can load the installed binary.
 
 1. Add `pgs3` to `postgresql.conf` (append to any existing preload entries):
 
@@ -132,9 +132,10 @@ Change one GUC at a time, reload (`SELECT pg_reload_conf()`), and verify both `p
 
 | Symptom | What to check |
 | --- | --- |
+| `undefined symbol: heap_datum_check` when loading `pgs3.so` | The server is older than the headers used for this binary. For Pigsty's 0.1.2 packages, update PG17 to at least 17.12 or PG18 to at least 18.7. |
 | TCP connects, but HTTP returns `403` / `500` | Check `pgs3.worker_state`, `pgs3.target_database`, and whether `pgs3.server_role` attributes or grants drifted (launcher stops HTTP listeners on drift). |
 | `SignatureDoesNotMatch` behind Nginx | Confirm `Host` (with port), raw request URI (no URI suffix on `proxy_pass`), clock skew (≤ 15 min), path-style addressing, and `us-east-1` region. |
-| Pending uploads stay in `pgs3.upload` | Check lease expiry (5 min) and pending retention (24 h), and verify the `gc` worker is `running` in `pgs3.worker_state`. |
+| Pending uploads stay in `pgs3.upload` | Check lease expiry (5 min) and pending retention (24 h). In `pgs3.worker_state`, check the GC worker's `heartbeat_at`. Its status is `idle` between cleanup passes. |
 | Writes return `503 ServiceUnavailable` | Traffic is hitting a read-only standby; route writes to the primary. |
 | Requests return `503 SlowDown` | Queries hit `pgs3.statement_timeout_ms`; inspect lock contention or slow disk/WAL checkpoints. |
 
@@ -175,4 +176,4 @@ docker run -d --name pgs3-demo \
   postgres -c max_worker_processes=16 -c pgs3.listen_addr=0.0.0.0 -c pgs3.workers=2
 ```
 
-For a native Linux build, install Rust ≥ 1.99.1, PostgreSQL server headers, and `cargo-pgrx` 0.20.1, then run `make package PG_MAJOR=17` and copy the staged shared library, control file, and SQL scripts into your PostgreSQL directories. Packages built against PG17.12 or PG18.7 headers require at least that server minor version.
+Source builds require Rust ≥ 1.99.1. The project pins `pgrx` to 0.20.1. Install `cargo-pgrx` 0.20.1 and the server headers for the target PostgreSQL major. On Linux, run `make package PG_MAJOR=17` with the appropriate major and install the staged shared library, control file and SQL scripts in the matching PostgreSQL directories. Packages built against PG17.12 or PG18.7 headers require at least that server minor version.

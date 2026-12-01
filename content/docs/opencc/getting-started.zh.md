@@ -12,22 +12,24 @@ aliases:
 
 ### 通过 Pigsty 软件包安装
 
-CI 测试覆盖 PostgreSQL 14–18，Pigsty 提供主流 Linux 发行版的 PostgreSQL 15–19 软件包（EL 系统包名如 `pg_opencc_18`，Debian/Ubuntu 如 `postgresql-18-opencc`）。详见[下载矩阵](/zh/download/#opencc)。
+Pigsty 为 Linux 上的 PostgreSQL 15–19 提供 `opencc` 软件包。以 PG19 为例，RPM 包名为 `pg_opencc_19`，Debian/Ubuntu 包名为 `postgresql-19-opencc`。`pig ext add` 和 `CREATE EXTENSION` 都使用扩展名 `opencc`。[各发行版与架构的可用软件包](/zh/download/#opencc)
 
 ```bash
 pig repo add pgsql -u
-pig ext add opencc
+pig ext add opencc -v 19
 ```
 
 ### 或使用 PGXS 源码编译 {#source}
 
-从发布标签编译需要 PostgreSQL 开发头文件、CMake ≥ 3.12、C++17 编译器、Python 3 和 Make：
+从发布标签编译需要 PostgreSQL 服务端头文件、CMake ≥ 3.12、C++17 编译器、Python 3 和 Make。
 
 ```bash
 # RHEL / Rocky / AlmaLinux（以 PG18 为例）
 sudo dnf install postgresql18-devel cmake gcc-c++ make python3
 export PG_CONFIG=/usr/pgsql-18/bin/pg_config
+```
 
+```bash
 # Debian / Ubuntu（以 PG18 为例）
 sudo apt install postgresql-server-dev-18 cmake g++ make python3
 export PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config

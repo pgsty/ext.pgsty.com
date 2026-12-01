@@ -10,16 +10,16 @@ icon: fa-solid fa-rocket
 
 ### Install from Pigsty packages
 
-CI covers PostgreSQL 14–18, and Pigsty ships packages for PostgreSQL 15–19 across Linux distributions. Check [Downloads](/download/#acdat) for OS and architecture availability.
+Pigsty packages `acdat` for PostgreSQL 15–19 on Linux. Set `-v` to the major version of your server (PG19 below). [Packages by distribution and architecture](/download/#acdat)
 
 ```bash
 pig repo add pgsql -u
-pig ext add acdat
+pig ext add acdat -v 19
 ```
 
 ### Or build from the release tag
 
-Point `PG_CONFIG` to your target PostgreSQL installation:
+Use the `pg_config` from the PostgreSQL installation that will load the extension.
 
 ```bash
 git clone --branch v0.1.1 --depth 1 https://github.com/pgsty/acdat.git
@@ -38,7 +38,7 @@ CREATE EXTENSION IF NOT EXISTS acdat;
 
 ## 3. Build and run a moderation pipeline {#first-scan}
 
-Instead of scanning rows one keyword at a time, keep rules in a table, compile them into one `acdat.machine`, and run filtering, annotation, and redaction in a single pass.
+Keep the rules in a table and compile them into one `acdat.machine`. The three queries below reuse that dictionary to filter comments, locate matches, and redact text. Each scan checks all the rules together.
 
 1. Create a rule table and sample comments:
 

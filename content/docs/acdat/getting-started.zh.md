@@ -10,16 +10,16 @@ icon: fa-solid fa-rocket
 
 ### 通过 Pigsty 软件包安装
 
-CI 覆盖 PostgreSQL 14–18，Pigsty 为主流 Linux 发行版提供 PostgreSQL 15–19 软件包，详见[下载矩阵](/zh/download/#acdat)。
+Pigsty 为 Linux 上的 PostgreSQL 15–19 提供 `acdat` 软件包。用 `-v` 选择目标实例的大版本，下例使用 PG19。[各发行版与架构的可用软件包](/zh/download/#acdat)
 
 ```bash
 pig repo add pgsql -u
-pig ext add acdat
+pig ext add acdat -v 19
 ```
 
 ### 或从发布标签源码编译
 
-将 `PG_CONFIG` 指向目标 PostgreSQL 安装目录：
+编译时用 `PG_CONFIG` 指定目标 PostgreSQL 实例对应的 `pg_config`。
 
 ```bash
 git clone --branch v0.1.1 --depth 1 https://github.com/pgsty/acdat.git
@@ -38,7 +38,7 @@ CREATE EXTENSION IF NOT EXISTS acdat;
 
 ## 3. 搭建评论敏感词审核与脱敏流水线 {#first-scan}
 
-不需要逐条用 `LIKE` 扫表：把规则存进普通表，一次性编译成一个 `acdat.machine`，就能单趟完成筛选、定位打标和脱敏替换。
+把规则存进表里，一次编译成一个 `acdat.machine`。下面的三条查询复用同一份词典，分别筛选评论、定位命中词和替换敏感内容。每次扫描都同时匹配整组规则。
 
 1. 创建规则表和待审核评论：
 

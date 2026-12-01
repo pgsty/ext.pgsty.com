@@ -10,14 +10,14 @@ aliases:
 
 ## 1. 安装 pgs3 {#packages}
 
-在 Linux PostgreSQL 17–19 实例上安装扩展包（PG16 为尽力支持，各系统包覆盖见[下载矩阵](/zh/download/#pgs3)）：
+在 PostgreSQL 15–19 中，Pigsty 为 PG17（17.12 起）、PG18（18.7 起）和 PG19 提供 pgs3 0.1.2 的 Linux 软件包。在目标数据库执行 `SHOW server_version;`，再用 `-v` 选择对应大版本。[各发行版与架构的可用软件包](/zh/download/#pgs3)
 
 ```bash
 pig repo add pgsql -u
-pig ext add pgs3
+pig ext add pgs3 -v 19
 ```
 
-如需从源码编译或拉起体验 Docker 镜像，见[部署与运维：源码与容器构建](/zh/docs/pgs3/operations/#source)。
+PG16 仅提供尽力支持的源码构建选项。HTTP 工作进程需要 PG17 或更高版本才能以 `NOLOGIN` 服务角色连接数据库。[源码与 Docker 构建](/zh/docs/pgs3/operations/#source)
 
 ## 2. 启用扩展并启动本地服务 {#start}
 
@@ -36,21 +36,19 @@ SELECT pgs3.create_credential('PGS3DEMOKEY01', 'change-me-in-production-secret',
 SELECT pgs3.start();
 ```
 
-确认 HTTP 工作进程已开始在 `127.0.0.1:9000` 监听：
+查询正在监听的 HTTP 工作进程数量。默认启动四个进程，共用一个地址和端口。
 
 ```sql
-SELECT worker_kind, status, listen_addr, port
+SELECT listen_addr, port, count(*) AS http_workers
 FROM pgs3.worker_state
-ORDER BY worker_kind;
+WHERE worker_kind = 'http' AND status = 'running'
+GROUP BY listen_addr, port;
 ```
 
 ```text
- worker_kind | status  | listen_addr | port
--------------+---------+-------------+------
- gc          | running |             |
- http        | running | 127.0.0.1   | 9000
- http        | running | 127.0.0.1   | 9000
- launcher    | running |             |
+ listen_addr | port | http_workers
+-------------+------+--------------
+ 127.0.0.1   | 9000 |            4
 ```
 
 `pgs3.start()` 针对当前数据库启动动态工作池，无需修改 `postgresql.conf`。生产环境随实例自启请配置[常驻自动启动](/zh/docs/pgs3/operations/#automatic)。
@@ -87,13 +85,9 @@ ORDER BY worker_kind;
    mc ls --versions pgs3/demo/notes/hello.txt
    ```
 
-   ```text
-   [2026-12-01 04:01:12 UTC]     0B 3 DEL v3 notes/hello.txt
-   [2026-12-01 04:01:08 UTC]    12B 2 PUT v2 notes/hello.txt
-   [2026-12-01 04:01:02 UTC]    15B 1 PUT v1 notes/hello.txt
-   ```
+   列表从新到旧依次显示删除标记、12 字节的覆盖版本和最初上传的 15 字节版本。
 
-4. 指定版本号（`1`）取回最初上传的内容：
+4. 用 15 字节那条 `PUT` 记录的版本号读回原文。示例中的版本号是 `1`。同一数据库内的对象共用版本号序列，实际使用时取列表中显示的值。
 
    ```bash
    mc cat --version-id 1 pgs3/demo/notes/hello.txt

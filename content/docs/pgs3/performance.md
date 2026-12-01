@@ -8,7 +8,7 @@ aliases:
   - /docs/pgs3/limits/
 ---
 
-All figures below come from the `v0.1.2` release acceptance sweep on Apple M5 Max (Docker Desktop arm64, 16 vCPU, PostgreSQL 17.10, 16 `pgs3` HTTP workers, `shared_buffers = 1GB`, `fsync = on`, `synchronous_commit = on`, default 4 MiB chunks) compared against single-disk MinIO (`RELEASE.2026-08-04`) on the same machine, with zero request or integrity errors across all 11 tested sizes.
+The HTTP benchmark ran on August 31, 2026, on an Apple M5 Max with Docker Desktop arm64 and 16 vCPUs. PostgreSQL 17.10 ran 16 pgs3 HTTP workers with `shared_buffers = 1GB`, `fsync` and `synchronous_commit` enabled, and the default 4 MiB chunks. Single-disk MinIO (`RELEASE.2026-08-04`) ran on the same host. All 11 object sizes completed with zero request or integrity errors. The v0.1.2 tag includes this benchmark record.
 
 Full raw curves and environment details: [perf.md](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/perf.md) · [acceptance.md](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/acceptance.md).
 

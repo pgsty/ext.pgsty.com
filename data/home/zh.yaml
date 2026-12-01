@@ -31,19 +31,19 @@ extensions:
   - title: acdat
     icon: fa-solid fa-code-branch
     desc: 将字面规则一次性编译为自动机，单趟扫描完成文本与二进制数据的匹配和替换。
-    meta: v0.1.1 · CI PG14–18
+    meta: v0.1.1 · 软件包 PG15–19
     url: "/zh/docs/acdat/"
     label: 查看文档
   - title: pgs3
     icon: fa-solid fa-box-archive
     desc: 让 PostgreSQL 直接提供带版本控制的 S3 对象存储接口，支持 SQL 事务、桶分叉与 RLS 隔离。
-    meta: v0.1.2 · 发布验收 PG17–19
+    meta: v0.1.2 · 软件包 PG17–19
     url: "/zh/docs/pgs3/"
     label: 查看文档
   - title: opencc
     icon: fa-solid fa-language
     desc: 使用内置 OpenCC 词典在库内完成中文简繁转换、两岸三地词汇本地化与歧义排查。
-    meta: v0.1.0 · CI PG14–18
+    meta: v0.1.0 · 软件包 PG15–19
     url: "/zh/docs/opencc/"
     label: 查看文档
 capabilities:
@@ -115,9 +115,9 @@ steps:
   - title: 配置软件源
     cmd:
       code: pig repo add pgsql -u
-  - title: 安装扩展文件
+  - title: 安装 PG19 扩展
     cmd:
-      code: pig ext add acdat pgs3 opencc
+      code: pig ext add acdat pgs3 opencc -v 19
   - title: 在目标库启用扩展
     desc: pgs3 随实例自动启动时需预加载、开启 launcher 并重启。临时服务也可以手动调用 pgs3.start()。
     cmd:
@@ -131,7 +131,7 @@ faq:
   - question: 谁在维护这些项目？
     answer: acdat、pgs3、opencc（源码仓库 pg_opencc）由 PGSTY 开发维护；vchord 和 mooncake 系列由 PGSTY 接手维护。
   - question: 如何判断 PG 版本是否可用？
-    answer: 卡片列出实际测试版本。请另查[下载矩阵](/zh/download/)，确认目标系统与 CPU 是否有包。
+    answer: 在 PG15–19 中，acdat 和 opencc 五个大版本都有包，pgs3 提供 PG17（17.12 起）、PG18（18.7 起）和 PG19 的包。[各平台下载矩阵](/zh/download/)
   - question: 采用什么许可证？
     answer: 三个自主扩展的当前版本均为 Apache-2.0，站点文档采用 CC BY 4.0。opencc 捆绑组件的许可见 [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE)。
   - question: 在哪里反馈问题？

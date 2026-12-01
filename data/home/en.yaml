@@ -31,19 +31,19 @@ extensions:
   - title: acdat
     icon: fa-solid fa-code-branch
     desc: Compile literal rules once and match or replace them in text and bytea in a single pass.
-    meta: v0.1.1 · CI PG14–18
+    meta: v0.1.1 · Packages PG15–19
     url: "/docs/acdat/"
     label: Read docs
   - title: pgs3
     icon: fa-solid fa-box-archive
     desc: Turn PostgreSQL into a versioned S3 object endpoint with SQL transactions, bucket forks, and RLS isolation.
-    meta: v0.1.2 · Acceptance PG17–19
+    meta: v0.1.2 · Packages PG17–19
     url: "/docs/pgs3/"
     label: Read docs
   - title: opencc
     icon: fa-solid fa-language
     desc: Convert Chinese scripts and regional vocabulary inside PostgreSQL with embedded OpenCC dictionaries.
-    meta: v0.1.0 · CI PG14–18
+    meta: v0.1.0 · Packages PG15–19
     url: "/docs/opencc/"
     label: Read docs
 capabilities:
@@ -115,9 +115,9 @@ steps:
   - title: Configure the repository
     cmd:
       code: pig repo add pgsql -u
-  - title: Install extension files
+  - title: Install the PG19 extensions
     cmd:
-      code: pig ext add acdat pgs3 opencc
+      code: pig ext add acdat pgs3 opencc -v 19
   - title: Enable each SQL extension
     desc: For automatic pgs3 startup, preload pgs3, enable its launcher and restart PostgreSQL. A manual pool can be started with pgs3.start().
     cmd:
@@ -131,7 +131,7 @@ faq:
   - question: Who maintains the extensions?
     answer: PGSTY develops acdat, pgs3, and opencc (source repo pg_opencc). PGSTY also maintains the vchord and mooncake forks.
   - question: Which PostgreSQL majors can I use?
-    answer: The extension cards give the tested majors. The [download matrix](/download/) lists the available packages separately for each platform.
+    answer: Across PG15–19, acdat and opencc have packages for all five majors. pgs3 has packages for PG17 (17.12+), PG18 (18.7+) and PG19. [Availability by platform](/download/)
   - question: Which licenses apply?
     answer: Current first-party extension releases use Apache-2.0. This documentation uses CC BY 4.0. Bundled opencc dependencies are listed in its [NOTICE](https://github.com/pgsty/pg_opencc/blob/v0.1.0/NOTICE).
   - question: Where should I report a problem?

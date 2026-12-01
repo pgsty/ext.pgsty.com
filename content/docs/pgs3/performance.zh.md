@@ -8,7 +8,7 @@ aliases:
   - /zh/docs/pgs3/limits/
 ---
 
-以下数据均来自 `v0.1.2` 发布验收全曲线测试（Apple M5 Max、Docker Desktop arm64、16 vCPU、PostgreSQL 17.10、16 个 `pgs3` HTTP 工作进程、`shared_buffers = 1GB`，开启 `fsync` 与 `synchronous_commit`，默认 4 MiB 分块），并与同机单盘 MinIO（`RELEASE.2026-08-04`）直接对照；全部 11 种对象大小零请求错误、零完整性错误。
+这组 HTTP 基准测于 2026 年 8 月 31 日，环境为 Apple M5 Max、Docker Desktop arm64、16 vCPU。PostgreSQL 17.10 使用 16 个 pgs3 HTTP 工作进程，`shared_buffers = 1GB`，开启 `fsync` 和 `synchronous_commit`，分块大小为默认的 4 MiB。同机运行单盘 MinIO（`RELEASE.2026-08-04`）作对照。11 种对象大小均完成测试，请求错误和完整性错误均为零。v0.1.2 标签收录了这次测量记录。
 
 完整原始数据、环境参数与复核记录见规格：[性能测试结果](/zh/spec/pgs3/perf/)、[发布验收记录](/zh/spec/pgs3/acceptance/)。
 
