@@ -1,20 +1,31 @@
 ---
-title: "pg_opencc（opencc）"
-description: "pg_opencc 把 OpenCC 带入 PostgreSQL，SQL 扩展名为 opencc。它可以转换简繁字形、台湾和香港用语，还可找出需要人工校对的歧义片段。"
+title: "opencc"
+linkTitle: "opencc"
+description: "将 OpenCC 引擎及完整预编译词典直接打包进 PostgreSQL 扩展，在库内完成中文简繁字形转换、两岸三地词汇本地化、简繁混杂检测与一简对多繁歧义校对。"
 weight: 30
 icon: fa-solid fa-language
-linkTitle: pg_opencc
 sidebar_root_for: self
 ---
 
-## 基于词典的转换 {#mechanism}
+`opencc`（源码仓库为 [pgsty/pg_opencc](https://github.com/pgsty/pg_opencc)）将 [OpenCC](https://github.com/BYVoid/OpenCC) 引擎与全套词典静态编译进同一个 PostgreSQL 动态库，运行时零外部词典文件依赖，也不依赖宿主机安装 `libopencc`。
 
-词典和引擎随扩展一同编译。在同一版本中，转换表达式具有 IMMUTABLE 语义，可以用于表达式索引和存储生成列。升级到含新词典的版本时，要检查物化结果。
+## 为什么在数据库里做简繁转换 {#why}
 
-## 试转一个词组 {#example}
+在应用层做简繁转换时，数据库无法对归一化后的文本建立索引或约束。因为 `opencc` 把词典版本固定在扩展内，所有转换函数在同一发布版本下均为 `IMMUTABLE` 且 `PARALLEL SAFE`：
 
-```sql
-SELECT opencc.s2twp('安装内存条');
-```
+- **跨简繁与地区异词的统一检索**：对 `opencc.tw2sp(title)` 或 `opencc.t2s(title)` 建表达式索引后，搜 `英伟达` 或 `算法` 可以直接走索引命中库里写的 `輝達`、`演算法`。
+- **存储生成列与入库质检约束**：自动维护多地区文案生成列，或用 `CHECK (opencc.detect(body) ...)` 在写入时拦截简繁混杂内容。
+- **区分“字形转换”与“地区用词转换”**：下面一行对比直观展示三种常见配置的差异：
 
-[安装扩展](/zh/docs/opencc/installation/)后执行，结果为 `安裝記憶體模組`。想保留原词只换字形时，可在[使用指南](/zh/docs/opencc/usage/)中选择对应配置。
+| 配置 | 输入：`鼠标里面的硅二极管坏了，导致光标分辨率降低。` | 转换效果 |
+| --- | --- | --- |
+| `s2t` | `鼠標裏面的硅二極管壞了，導致光標分辨率降低。` | 仅转 OpenCC 标准繁体字形 |
+| `s2tw` | `鼠標裡面的硅二極管壞了，導致光標分辨率降低。` | 转台湾标准字形（如 `裏` → `裡`） |
+| `s2twp` | `滑鼠裡面的矽二極體壞了，導致游標解析度降低。` | 台湾字形 + 台湾词汇（`鼠标`→`滑鼠`、`硅`→`矽`、`光标`→`游標`、`分辨率`→`解析度`） |
+
+## 工作原理 {#mechanism}
+
+1. **零外部依赖**：词典与配置随动态库一起编译并附带 SHA-256 摘要（通过 `opencc.version()` 查询），不依赖磁盘上的外部 `.ocd2` 文件。
+2. **按需加载或启动预加载**：默认在后端进程首次调用某个配置时惰性加载；连接数高时可配置 `opencc.preload`，在实例启动时预加载常用配置，让子进程共享只读内存页。
+3. **可审计的词典升级**：当新版本更新内置词典时，调用 `opencc.dependents()` 即可自动查出所有依赖 `opencc` 的索引、生成列、约束和物化视图，并直接生成对应的重建 SQL。
+{.steps}
