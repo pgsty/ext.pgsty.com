@@ -1,20 +1,43 @@
 ---
 title: "acdat"
-description: "把一批字面规则编译成字典，可以用一次扫描完成整批匹配。字典更新频率低、待扫文本多时，适合用来打标签、筛选或替换。"
+linkTitle: "acdat"
+description: "将成百上千乃至十万条字面规则一次性编译成双数组 Trie 上的 Aho–Corasick 自动机，在 PostgreSQL 中单趟扫描完成文本或二进制数据的匹配、坐标提取与批量替换。"
 weight: 10
 icon: fa-solid fa-diagram-project
-linkTitle: ACDAT
 sidebar_root_for: self
 ---
 
-## 一次扫描如何工作 {#mechanism}
+在数据库里用 `LIKE ANY`、正则交替（`a|b|c`）或反复嵌套 `replace()` 去比对上千条关键词时，规则一多查询就会线性变慢。`acdat` 把整份词典一次性编译成紧凑的自动机值（`acdat.machine`），扫描每条数据时**一趟即可同时检测所有规则**。
 
-规则表由应用维护，保存字面模式、业务 ID、替换值和优先级。编译器用双数组 Trie 和 Aho–Corasick 失配链接生成 `acdat.machine`。把这个值传给扫描函数，即可判断是否命中、取出命中位置或生成替换结果。
+## 为什么使用 acdat {#why}
 
-## 选择检索方式 {#choose}
+- **扫描耗时与规则数几乎无关**：无论词典有 20 条还是 10 万条规则，扫描时间主要取决于输入长度，不随规则规模线性退化。
+- **同时支持文本与二进制**：既支持 `text`（返回 1 起算的字节偏移和 Unicode 字符偏移），也支持包含 `\x00` 的任意 `bytea` 载荷。
+- **单趟确定性替换**：`acdat.replace()` 按明确策略（最长优先或优先级优先）处理重叠命中，且绝不会对替换后的输出做二次重扫。
+- **原子词典发布与回滚**：内置托管目录支持版本化发布、基于 MVCC 的无锁原子切流和秒级回滚。
 
-字面子串和二进制模式见[匹配指南](/zh/docs/acdat/usage/matching/)。按词检索用全文搜索，模式带通配和结构用正则。能靠业务索引缩小候选行时，先筛再扫。
+## 什么时候适合用 acdat {#choose}
 
-## 第一个字典 {#start}
+| 场景 | 推荐方案 | 原因 |
+| --- | --- | --- |
+| 在 PostgreSQL 内用大词表做敏感词审核、脱敏、日志 IOC 特征提取或商品打标 | `acdat` | 单趟扫描，自带业务规则 ID、优先级与确定性替换 |
+| 需要词干提取、分词或相关性排序的自然语言检索 | PostgreSQL 全文检索 / `vchord_bm25` | `acdat` 做精确字面字节匹配，不做语言学分词 |
+| 模式含通配符、量词或复杂结构（如 `\d{4}-\d{2}`） | 正则表达式（`~` / `regexp_replace`） | `acdat` 只处理固定字面模式 |
+| 从海量表中用少量关键词筛选极少候选行 | `pg_trgm` 索引（或先索引起滤再交 `acdat`） | 先用常规索引缩小候选集，再对候选行做多规则扫描 |
 
-先按[快速上手](/zh/docs/acdat/getting-started/)安装扩展，编译字典并执行第一次扫描。
+## 工作原理 {#mechanism}
+
+```mermaid
+flowchart LR
+    R["业务规则表 (pattern, id, replacement, priority)"] -->|acdat.compile| M["acdat.machine (双数组 Trie 自动机)"]
+    M -->|acdat.publish + activate| CAT["acdat.active_machine (MVCC 活跃指针)"]
+    CAT -->|acdat.contains| B["boolean（快速筛选）"]
+    CAT -->|acdat.matches| H["SETOF acdat.hit（规则 ID 与位置）"]
+    CAT -->|acdat.replace| T["text / bytea（单趟改写）"]
+```
+
+1. **业务表保管源规则**：由你的应用表维护模式文本、稳定的 `pattern_id`、替换串、优先级和分类标签等业务属性。
+2. **编译一次，反复复用**：`acdat.compile()` 将数组或表行编译为不可变的 `acdat.machine`。实测 1,114 条真实规则编译仅需约 1.2 ms，单后端常驻缓存仅约 227 KiB。
+3. **保存或原子发布**：既可以把 `acdat.machine` 存进自己的表，也可以用 `acdat.publish()` + `acdat.activate()` 纳入内置目录做版本发布与回滚。
+4. **单趟扫描处理数据**：按需调用 `acdat.contains()` 筛选命中行、`acdat.matches()` 提取位置与规则 ID，或 `acdat.replace()` 一步完成脱敏改写。
+{.steps}

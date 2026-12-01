@@ -1,18 +1,25 @@
 ---
-title: "安装与第一次匹配"
-description: "用两条规则建一个字典，检查一行文本是否命中。扫描多语言文本时，建议选 UTF8 数据库。"
+title: "快速上手 acdat"
+linkTitle: "快速上手"
+description: "安装 acdat，并在三分钟内用 PostgreSQL 搭起一套完整的评论敏感词审核与脱敏流水线。"
 weight: 10
 icon: fa-solid fa-rocket
 ---
 
-## 安装扩展文件 {#install}
+## 1. 安装 acdat {#install}
+
+### 通过 Pigsty 软件包安装
+
+CI 覆盖 PostgreSQL 14–18，Pigsty 为主流 Linux 发行版提供 PostgreSQL 15–19 软件包，详见[下载矩阵](/zh/download/#acdat)。
 
 ```bash
 pig repo add pgsql -u
 pig ext add acdat
 ```
 
-发布版 CI 覆盖 PG14–18。Pigsty 的 PG15–19 软件包按系统和架构列在[下载页](/zh/download/)。从源码编译时，指定目标实例对应的 `pg_config`。
+### 或从发布标签源码编译
+
+将 `PG_CONFIG` 指向目标 PostgreSQL 安装目录：
 
 ```bash
 git clone --branch v0.1.1 --depth 1 https://github.com/pgsty/acdat.git
@@ -21,17 +28,123 @@ make PG_CONFIG=pg_config
 sudo make install PG_CONFIG=pg_config
 ```
 
-## 建字典并扫描 {#first-scan}
+## 2. 启用扩展 {#enable}
+
+以超级用户连接到 UTF8 数据库并安装扩展。所有类型、函数与目录表都位于固定的 `acdat` 模式中：
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS acdat;
-SELECT acdat.contains('catalog entry', acdat.compile(ARRAY['cat','dog'])) AS found;
-SELECT pattern_id, start_byte, byte_length
-FROM acdat.matches('a cat', acdat.compile(ARRAY['cat','dog']));
 ```
 
-第一条查询返回真；第二条命中规则 1，从第 3 个字节开始，长度为 3。未指定 ID 时使用数组中的顺序。由超级用户安装扩展，调用时写全 `acdat` 模式名。
+## 3. 搭建评论敏感词审核与脱敏流水线 {#first-scan}
 
-## 复用字典 {#next}
+不需要逐条用 `LIKE` 扫表：把规则存进普通表，一次性编译成一个 `acdat.machine`，就能单趟完成筛选、定位打标和脱敏替换。
 
-将编译结果保存到表中，或[发布托管字典](/zh/docs/acdat/usage/dictionaries/)。发布版另附[可执行演示](https://github.com/pgsty/acdat/blob/v0.1.1/examples/demo.sql)。
+1. 创建规则表和待审核评论：
+
+   ```sql
+   CREATE TEMP TABLE moderation_rules (
+       pattern_id  bigint PRIMARY KEY,
+       pattern     text NOT NULL,
+       replacement text NOT NULL,
+       priority    integer NOT NULL DEFAULT 0,
+       category    text NOT NULL
+   );
+
+   INSERT INTO moderation_rules (pattern_id, pattern, replacement, priority, category) VALUES
+       (101, '内幕交易',   '[已屏蔽]',   10, 'compliance'),
+       (102, '保本保收益', '[已屏蔽]',   10, 'compliance'),
+       (103, '加微信',     '[联系方式]',  5, 'spam');
+
+   CREATE TEMP TABLE comments (
+       comment_id bigint PRIMARY KEY,
+       body       text NOT NULL
+   );
+
+   INSERT INTO comments VALUES
+       (1, '加微信私聊，教你保本保收益的方法'),
+       (2, 'PostgreSQL 18 发布说明'),
+       (3, '严禁任何形式的内幕交易');
+   ```
+
+2. 将规则表聚合编译成一份 `acdat.machine`：
+
+   ```sql
+   CREATE TEMP TABLE compiled_dict AS
+   SELECT acdat.compile(pattern, pattern_id, replacement, priority) AS machine
+   FROM moderation_rules;
+   ```
+
+3. 快速筛出命中了任意规则的评论（`acdat.contains` 遇到第一个命中即短路返回）：
+
+   ```sql
+   SELECT comment_id, body
+   FROM comments
+   WHERE acdat.contains(body, (SELECT machine FROM compiled_dict))
+   ORDER BY comment_id;
+   ```
+
+   ```text
+    comment_id |               body
+   ------------+----------------------------------
+             1 | 加微信私聊，教你保本保收益的方法
+             3 | 严禁任何形式的内幕交易
+   ```
+
+4. 提取所有命中位置，并关联规则表拿到业务分类和原文片段：
+
+   ```sql
+   SELECT c.comment_id,
+          h.pattern_id,
+          r.category,
+          h.start_char,
+          h.char_length,
+          substring(c.body FROM h.start_char FOR h.char_length) AS matched_text
+   FROM comments AS c
+   CROSS JOIN LATERAL acdat.matches(c.body, (SELECT machine FROM compiled_dict)) AS h
+   JOIN moderation_rules AS r USING (pattern_id)
+   ORDER BY c.comment_id, h.start_byte, h.pattern_id;
+   ```
+
+   ```text
+    comment_id | pattern_id |  category  | start_char | char_length | matched_text
+   ------------+------------+------------+------------+-------------+--------------
+             1 |        103 | spam       |          1 |           3 | 加微信
+             1 |        102 | compliance |          9 |           5 | 保本保收益
+             3 |        101 | compliance |          8 |           4 | 内幕交易
+   ```
+
+5. 单趟完成全部敏感词脱敏改写：
+
+   ```sql
+   SELECT comment_id,
+          acdat.replace(body, (SELECT machine FROM compiled_dict)) AS sanitized
+   FROM comments
+   ORDER BY comment_id;
+   ```
+
+   ```text
+    comment_id |              sanitized
+   ------------+--------------------------------------
+             1 | [联系方式]私聊，教你[已屏蔽]的方法
+             2 | PostgreSQL 18 发布说明
+             3 | 严禁任何形式的[已屏蔽]
+   ```
+{.steps}
+
+> [!TIP]
+> 注意上面传递自动机时使用的标量子查询 `(SELECT machine FROM compiled_dict)`。这种不相关子查询会让 PostgreSQL 通过 `InitPlan` 只取一次自动机，避免并行扫描时每行重复读取自动机表。
+
+如果是临时一次性的小检查，也可以直接传入数组编译：
+
+```sql
+SELECT acdat.contains('发现数据库死锁告警', acdat.compile(ARRAY['死锁', '超时'])) AS matched;
+-- t
+```
+
+## 下一步 {#next}
+
+- [实战案例与工作流](/zh/docs/acdat/examples/) — 查看重叠策略对比、安全日志 IOC 提取与反查、词典原子发布与回滚、二进制载荷匹配及跨库导出导入。
+- [性能参考与调优](/zh/docs/acdat/performance/) — 查看实测吞吐对比图表、避开慢 22 倍的并行计划陷阱与内存估算。
+- [运维手册](/zh/docs/acdat/operations/) — 了解最小权限分离、备份恢复策略与常见报错排查。
+- 也可以直接在临时会话运行官方端到端演示脚本 [examples/demo.sql](https://github.com/pgsty/acdat/blob/v0.1.1/examples/demo.sql)（脚本结尾自动 `ROLLBACK`，不留脏数据）。

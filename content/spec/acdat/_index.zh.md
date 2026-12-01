@@ -1,6 +1,6 @@
 ---
-title: "ACDAT 工程规格"
-description: "ACDAT 的两份基准记录分别回答两个问题：改动是否改善了匹配核心，在 PostgreSQL 里处理真实语料又要付出多少开销。"
+title: "acdat 规格"
+description: "acdat 的两份基准记录分别回答两个问题：改动是否改善了匹配核心，在 PostgreSQL 里处理真实语料又要付出多少开销。"
 weight: 10
 icon: "fa-solid fa-diagram-project"
 no_list: true

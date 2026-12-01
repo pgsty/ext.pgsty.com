@@ -1,47 +1,62 @@
 ---
-title: "Operate acdat"
-description: "Separate dictionary administration from scanning. Preserve source rules and measure the plan on representative data before rolling out a large build."
-weight: 30
+title: "Operations"
+linkTitle: "Operations"
+description: "Configure least-privilege roles for scanning vs. publishing dictionaries, plan logical and physical backups, diagnose common errors, and uninstall safely."
+weight: 40
 icon: fa-solid fa-screwdriver-wrench
 ---
 
-## Privileges {#privileges}
+For throughput measurements, parallel execution plans, and per-worker cache sizing, see [Performance and tuning](/docs/acdat/performance/).
 
-A superuser installs the extension. PUBLIC can use the schema and scan functions. Grant scan-only roles SELECT on `acdat.active_machine` when they need named dictionaries. Publication requires EXECUTE on the three management functions and privileges on their tables because they run as the invoker.
+## 1. Least-privilege permissions {#privileges}
+
+A superuser installs `acdat`. By default, `PUBLIC` receives `USAGE` on the `acdat` schema and `EXECUTE` on scanning/compilation functions, while managed catalog tables and `publish` / `activate` / `retire_build` are revoked from `PUBLIC`.
+
+Separate read-only scanning roles from dictionary administrators:
 
 ```sql
-CREATE ROLE ext_dict_admin;
-GRANT SELECT,INSERT,UPDATE,DELETE ON acdat.dictionary,acdat.dictionary_version,
-    acdat.dictionary_build,acdat.dictionary_build_data,acdat.active_dictionary TO ext_dict_admin;
-GRANT EXECUTE ON FUNCTION acdat.publish(text,bigint,acdat.machine,jsonb),
-    acdat.activate(text,bytea),acdat.retire_build(text,bytea) TO ext_dict_admin;
+-- Scan-only role: reads currently active published machines
+CREATE ROLE app_scanner;
+GRANT SELECT ON acdat.active_machine TO app_scanner;
+
+-- Dictionary admin role: publishes, activates, and retires managed builds
+-- (management functions run SECURITY INVOKER, so both table and function grants are required)
+CREATE ROLE dict_admin;
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+    acdat.dictionary,
+    acdat.dictionary_version,
+    acdat.dictionary_build,
+    acdat.dictionary_build_data,
+    acdat.active_dictionary
+TO dict_admin;
+
+GRANT EXECUTE ON FUNCTION
+    acdat.publish(text, bigint, acdat.machine, jsonb),
+    acdat.activate(text, bytea),
+    acdat.retire_build(text, bytea)
+TO dict_admin;
 ```
 
-## Backup, restore and replication {#recovery}
+## 2. Backup, restore, and replication {#recovery}
 
-A logical dump carries dictionary/version/build metadata, active pointers and active payloads. Recompile inactive payloads from separately backed-up source rules. Physical backup, PITR and physical replication include all logged payloads. Install a compatible library on the restore host. For logical replication, provision the extension on subscribers and replicate metadata, payload and activation in one transaction, or rebuild independently.
+- **Logical dumps (`pg_dump`)**: `acdat` registers its catalog tables via `pg_extension_config_dump()`, dumping all dictionary, version, and build metadata, active pointers, and **active** machine payloads. Inactive historical payloads are excluded to keep dumps compact—back up your application rule tables so inactive versions can be recompiled on demand.
+- **Physical backups and PITR**: Include all logged active and inactive payloads automatically. Install a compatible `acdat` shared library on the recovery host before starting PostgreSQL.
+- **Logical replication**: Install `acdat` on subscribers beforehand, then either replicate metadata, payload, and activation atomically in one transaction or recompile dictionaries independently on subscribers from replicated source rules.
 
-## Size and plan the scan {#performance}
+## 3. Common errors {#errors}
 
-Compile once outside the row loop. Narrow rows with existing indexes and use contains for existence checks. Bound overlap-heavy output. Each parallel worker can hold its own machine/cache and results. In EXPLAIN (ANALYZE, BUFFERS), inspect the machine scan’s loops; an uncorrelated scalar subquery can load it as an InitPlan. Benchmark compilation memory separately from steady scans with the actual rule set.
-
-For bulk filtering choose contains. For a large hit export, stream rows through a cursor to bound client buffering. Measure cold and warm machine-cache latency separately for point queries.
-
-[Performance measurements](https://github.com/pgsty/acdat/blob/v0.1.1/docs/PERFORMANCE.md) · [Benchmark notes](https://github.com/pgsty/acdat/blob/v0.1.1/docs/BENCHMARK.md)
-
-## Diagnose errors {#errors}
-
-| Message | Action |
+| Error message | Cause and fix |
 | --- | --- |
-| `acdat compile failed: pattern ID 1 is duplicated` | Assign unique IDs. |
-| `acdat scan failed: match count exceeds limit 2` | Reduce overlap or raise the measured cap. |
-| `acdat pattern ID 1 has no replacement` | Set a literal replacement before rewriting. |
-| `cannot retire the active acdat build` | Activate another ready build first. |
-| `acdat machine input kind does not match function input` | Use the matching text or bytea overload. |
+| `acdat compile failed: pattern ID 1 is duplicated` | Every rule in one dictionary must have a unique `pattern_id`. Deduplicate or assign distinct IDs. |
+| `acdat scan failed: match count exceeds limit 2` | Raw overlapping hits exceeded `max_matches` (or `max_replacements`) *before* overlap resolution. Prune overlapping rules or raise the measured cap. |
+| `acdat pattern ID 1 has no replacement` | `acdat.replace()` selected a rule whose replacement was `NULL`. Supply a literal replacement (or `''` to delete). |
+| `cannot retire the active acdat build` | Activate another `ready` build first, then retire the previous build. |
+| `acdat machine input kind does not match function input` | A `text` machine was passed to a `bytea` function (or vice versa). Keep machine and input types paired. |
+| `acdat build is absent, retired, or has no artifact payload` | Publish or recompile the target build before calling `acdat.activate()`. |
 
-Cast empty arrays explicitly. An empty aggregate yields NULL. For a missing active machine check the dictionary name, ready build and payload. For permission errors check both function and relation grants.
+Other quick checks: cast empty arrays explicitly (`ARRAY[]::text[]`), note that an aggregate over zero rows returns `NULL`, and on permission errors verify both table and function grants for `SECURITY INVOKER` management functions.
 
-## Uninstall {#uninstall}
+## 4. Uninstall {#uninstall}
 
 > [!WARNING]
-> Dropping acdat removes its managed data. CASCADE can also drop dependent application objects. Back up source rules, inspect dependencies and test restoration before removing the extension.
+> `DROP EXTENSION acdat` removes all managed catalog tables and compiled machines. Adding `CASCADE` also drops dependent application tables, views, or functions. Back up your source rules and inspect dependencies before removing the extension.

@@ -1,87 +1,80 @@
 ---
-title: "acdat SQL 参考"
-description: "以下对象均在固定模式 acdat 下。文本和二进制重载分别接受同类型的输入与字典。"
-weight: 40
+title: "acdat SQL 参考手册"
+linkTitle: "参考手册"
+description: "acdat v0.1.1 完整 SQL 接口速查。所有类型、函数与托管目录表均位于固定模式 acdat 下，text 与 bytea 输入须与对应类型的自动机配对使用。"
+weight: 50
 icon: fa-solid fa-book-bookmark
 ---
 
-## 编译字典 {#build}
+## 编译词典 {#build}
 
-| 名称 | 类型 | 默认值 | 说明 |
+| 名称 | 返回类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `compile(patterns text[], pattern_ids bigint[], replacements text[], priorities integer[], options jsonb)` | `machine` | `NULL, NULL, NULL, {}`¹ | 按位置配对。省略 ID 时用 1..N，NULL 优先级按零处理。options 可传 NULL 或空对象。 |
-| `compile(patterns bytea[], pattern_ids bigint[], replacements bytea[], priorities integer[], options jsonb)` | `machine` | `NULL, NULL, NULL, {}`¹ | 二进制数组重载，保留任意字节。 |
-| `compile(text, bigint)` | aggregate → `machine` | — | 按行聚合；没有输入行时返回 NULL。 |
-| `compile(text, bigint, text, integer)` | aggregate → `machine` | — | 按行聚合；没有输入行时返回 NULL。 |
-| `compile(bytea, bigint)` | aggregate → `machine` | — | 按行聚合；没有输入行时返回 NULL。 |
-| `compile(bytea, bigint, bytea, integer)` | aggregate → `machine` | — | 按行聚合；没有输入行时返回 NULL。 |
+| `acdat.compile(patterns text[], pattern_ids bigint[], replacements text[], priorities integer[], options jsonb)` | `acdat.machine` | `NULL, NULL, NULL, '{}'`¹ | 将一维并行文本数组编译为自动机。省略 ID 时默认按 `1..N` 编号，`NULL` 优先级按 `0` 处理。 |
+| `acdat.compile(patterns bytea[], pattern_ids bigint[], replacements bytea[], priorities integer[], options jsonb)` | `acdat.machine` | `NULL, NULL, NULL, '{}'`¹ | 二进制数组重载，完整保留包括 `\x00` 在内的任意字节。 |
+| `acdat.compile(text, bigint)` | 聚合 → `acdat.machine` | — | 按行聚合 `(pattern, pattern_id)`；空行输入返回 `NULL`。 |
+| `acdat.compile(text, bigint, text, integer)` | 聚合 → `acdat.machine` | — | 按行聚合 `(pattern, pattern_id, replacement, priority)`；空行输入返回 `NULL`。 |
+| `acdat.compile(bytea, bigint)` | 聚合 → `acdat.machine` | — | 二进制聚合 `(pattern, pattern_id)`；空行输入返回 `NULL`。 |
+| `acdat.compile(bytea, bigint, bytea, integer)` | 聚合 → `acdat.machine` | — | 二进制聚合 `(pattern, pattern_id, replacement, priority)`；空行输入返回 `NULL`。 |
 {.fields meta="type default"}
 
-¹ 缺省值从 `pattern_ids` 起列出；必须传入模式数组。
+¹ 默认值从 `pattern_ids` 起列出，`patterns` 为必填参数；`options` 接受 `NULL` 或 `{}`。
 
-## 匹配与替换 {#scan}
+## 扫描与替换 {#scan}
 
-| 名称 | 类型 | 默认值 | 说明 |
+| 名称 | 返回类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `contains(text, machine)` | `boolean` | — | 找到第一处命中即返回。 |
-| `contains(bytea, machine)` | `boolean` | — | 找到第一处命中即返回。 |
-| `matches(input text, machine machine, policy text, max_matches integer)` | `setof hit` | `'all_overlapping', 10000` | 物化命中集；消除重叠前计数。 |
-| `matches(input bytea, machine machine, policy text, max_matches integer)` | `setof hit` | `'all_overlapping', 10000` | 物化命中集；消除重叠前计数。 |
-| `replace(input text, machine machine, policy text, max_replacements integer, max_output_bytes bigint)` | `text` | `'leftmost_longest', 10000, 268435456` | 只改写一遍；选中 NULL 替换值或超过上限时报错。 |
-| `replace(input bytea, machine machine, policy text, max_replacements integer, max_output_bytes bigint)` | `bytea` | `'leftmost_longest', 10000, 268435456` | 只改写一遍；选中 NULL 替换值或超过上限时报错。 |
+| `acdat.contains(text, acdat.machine)` | `boolean` | — | 遇到第一处字面命中即短路返回 `true`。 |
+| `acdat.contains(bytea, acdat.machine)` | `boolean` | — | `contains` 的二进制重载。 |
+| `acdat.matches(input text, machine acdat.machine, policy text, max_matches integer)` | `setof acdat.hit` | `'all_overlapping', 10000` | 返回每处命中的 1 起算字节与字符偏移。候选上限在重叠消歧前计数。 |
+| `acdat.matches(input bytea, machine acdat.machine, policy text, max_matches integer)` | `setof acdat.hit` | `'all_overlapping', 10000` | 二进制重载；`start_char` 与 `char_length` 恒为 `NULL`。 |
+| `acdat.replace(input text, machine acdat.machine, policy text, max_replacements integer, max_output_bytes bigint)` | `text` | `'leftmost_longest', 10000, 268435456` | 单趟非递归替换。选中 `NULL` 替换值或超出上限时报错。 |
+| `acdat.replace(input bytea, machine acdat.machine, policy text, max_replacements integer, max_output_bytes bigint)` | `bytea` | `'leftmost_longest', 10000, 268435456` | `replace` 的二进制重载。 |
 {.fields meta="type default"}
 
 ## 重叠策略 {#policies}
 
-| 名称 | 类型 | 默认值 | 说明 |
+| 名称 | 适用函数 | 默认情况 | 消歧顺序 |
 | --- | --- | --- | --- |
-| `all_overlapping` | matches | — | 返回全部候选。 |
-| `leftmost_longest` | matches / replace | — | 最左起点优先，再依次按长度降序、优先级数值升序、ID 升序和规范序号升序选择。 |
-| `leftmost_priority` | matches / replace | — | 最左起点优先，随后按优先级数值升序、长度降序、ID 升序和规范序号升序选择。 |
+| `all_overlapping` | `matches` | `matches` 默认 | 枚举全部候选命中，含前缀、后缀及不同 ID 的相同文本。 |
+| `leftmost_longest` | `matches` / `replace` | `replace` 默认 | 最左起点 → 更长模式 → 更小 `priority` 数值 → 更小 `pattern_id` → 更小规范序号。 |
+| `leftmost_priority` | `matches` / `replace` | — | 最左起点 → 更小 `priority` 数值 → 更长模式 → 更小 `pattern_id` → 更小规范序号。 |
 {.fields meta="type default"}
 
-## 检查与传输 {#inspection}
+## 检查与跨库传输 {#inspection}
 
-| 名称 | 类型 | 默认值 | 说明 |
+| 名称 | 返回类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `info(machine)` | `jsonb` | — | 格式、编码、长度、计数及摘要。 |
-| `export(machine)` | `bytea` | — | 导出完整字节串。 |
-| `validate(bytea)` | `boolean` | — | 校验字节串。 |
-| `import(bytea)` | `machine` | — | 校验并导入，非法载荷报错。 |
-| `source_fingerprint(machine)` | `bytea` | — | 源规则与输入标识的摘要。 |
-| `build_fingerprint(machine)` | `bytea` | — | 标识具体构建的摘要。 |
-| `artifact_checksum(machine)` | `bytea` | — | 编译载荷校验值。 |
+| `acdat.info(acdat.machine)` | `jsonb` | — | 返回引擎、编译器与格式版本、输入类型、编码、规则数/状态数/槽位数及体积信息。 |
+| `acdat.export(acdat.machine)` | `bytea` | — | 将自动机序列化为可移植二进制镜像。 |
+| `acdat.validate(bytea)` | `boolean` | — | 校验序列化镜像是否合法（损坏时返回 `false`，不抛错）。 |
+| `acdat.import(bytea)` | `acdat.machine` | — | 校验并还原自动机；镜像非法时报错。 |
+| `acdat.source_fingerprint(acdat.machine)` | `bytea` | — | 规范规则集与输入类型的 32 字节 SHA-256 指纹。 |
+| `acdat.build_fingerprint(acdat.machine)` | `bytea` | — | 包含规则、编译器、引擎与格式版本的 32 字节构建指纹。 |
+| `acdat.artifact_checksum(acdat.machine)` | `bytea` | — | 序列化产物的 32 字节完整性校验和。 |
 {.fields meta="type default"}
 
-## 托管字典 {#catalog}
+## 托管词典目录 {#catalog}
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `publish(p_dictionary_name text, p_semantic_version bigint, p_compiled_machine machine, p_source_reference jsonb)` | `bytea` | `p_source_reference = NULL` | 发布就绪构建并返回该字典的构建 ID。 |
-| `activate(p_dictionary_name text, p_build_id bytea)` | `void` | — | 切换到就绪构建。 |
-| `retire_build(p_dictionary_name text, p_build_id bytea)` | `void` | — | 退役已切走的构建。 |
-| `active_machine` | view | — | 当前活动载荷及名称、类型、版本、构建 ID 与信息。 |
-| `dictionary` | table | — | 字典名与输入类型。 |
-| `dictionary_version` | table | — | 版本、源指纹和来源。 |
-| `dictionary_build` | table | — | 构建身份、格式、状态和校验值。 |
-| `dictionary_build_data` | table | — | 按构建 ID 保存载荷。 |
-| `active_dictionary` | table | — | 每个字典的活动指针。 |
+| `acdat.publish(p_dictionary_name text, p_semantic_version bigint, p_compiled_machine acdat.machine, p_source_reference jsonb)` | `bytea` | `p_source_reference = NULL` | 保存不可变的 `ready` 构建并返回 32 字节词典级 `build_id`。 |
+| `acdat.activate(p_dictionary_name text, p_build_id bytea)` | `void` | — | 原子更新 `acdat.active_dictionary` 指向指定 `ready` 构建。 |
+| `acdat.retire_build(p_dictionary_name text, p_build_id bytea)` | `void` | — | 将非活跃构建标记为 `retired`。 |
+| `acdat.active_machine` | 视图 | — | 当前活跃构建视图：`name`、`input_kind`、`version`、`build_id`、`machine`、`info`。 |
+| `acdat.dictionary` | 表 | — | 词典名称与固定 `input_kind`（`text` 或 `bytea`）。 |
+| `acdat.dictionary_version` | 表 | — | 语义版本、`source_fingerprint` 及可选 `source_ref` JSON。 |
+| `acdat.dictionary_build` | 表 | — | 构建身份、编译器/格式/引擎信息、状态（`ready` / `retired`）与校验和。 |
+| `acdat.dictionary_build_data` | 表 | — | 按 `build_id` 存放的编译后 `acdat.machine`（`STORAGE EXTERNAL`）。 |
+| `acdat.active_dictionary` | 表 | — | 每个词典当前的活跃 `build_id` 指针。 |
 {.fields meta="type default"}
 
 ## 类型与内部函数 {#types}
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `machine` | type | — | 可外置存储的变长字典。 |
-| `hit` | composite | — | 字段依次为 pattern_id bigint、start_byte integer、byte_length integer、start_char integer、char_length integer、priority integer。 |
-| `machine_in(cstring)` | `acdat.machine` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `machine_out(acdat.machine)` | `cstring` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `machine_recv(internal)` | `acdat.machine` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `machine_send(acdat.machine)` | `bytea` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `_compile_text_trans(internal, text, bigint, text, integer)` | `internal` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `_compile_text_trans_simple(internal, text, bigint)` | `internal` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `_compile_bytea_trans(internal, bytea, bigint, bytea, integer)` | `internal` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `_compile_bytea_trans_simple(internal, bytea, bigint)` | `internal` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `_compile_final(internal)` | `acdat.machine` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
-| `_catalog_build_id(text, acdat.machine)` | `bytea` | — | 供类型 I/O、聚合状态或内部目录计算使用。 |
+| `acdat.machine` | 基础类型 | — | 变长编译自动机（`STORAGE = external`）。 |
+| `acdat.hit` | 复合类型 | — | `(pattern_id bigint, start_byte integer, byte_length integer, start_char integer, char_length integer, priority integer)`。 |
+| `machine_in` / `machine_out` / `machine_recv` / `machine_send` | 内部 I/O | — | 已对 `PUBLIC` 撤销权限，由 PostgreSQL 类型系统内部调用。 |
+| `_compile_*_trans` / `_compile_final` / `_catalog_build_id` | 内部辅助 | — | 已对 `PUBLIC` 撤销权限，供聚合状态转移与目录摘要计算使用。 |
 {.fields meta="type default"}
