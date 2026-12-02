@@ -14,6 +14,8 @@ English and Chinese documentation for acdat, pgs3 and pg_opencc (SQL name `openc
 
 Use Hugo Extended 0.168.0 or newer and the Go version in `go.mod`.
 
+The pg_agg 0.6.0 source manual is available in the development preview. With `make dev`, open `/docs/pg_agg/` or `/zh/docs/pg_agg/`. The [English](content/docs/pg_agg/_index.md) and [Chinese](content/docs/pg_agg/_index.zh.md) source pages link to each function family.
+
 ```bash
 make dev
 make build
