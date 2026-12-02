@@ -47,4 +47,4 @@ Follow [getting started](getting-started/) to install the extension and choose a
 
 ## Source version {#source}
 
-This manual follows the 0.1.0 source at `22305c5`. The installed signatures are defined in `sql/pg_hash--0.1.0.sql`. The repository’s `ACCEPTANCE.md` records the extension tests for PostgreSQL 15–19.
+This manual follows the 0.1.0 source at `e13b0d9`. The installed signatures are defined in `sql/pg_hash--0.1.0.sql`. The repository’s `ACCEPTANCE.md` records the extension tests for PostgreSQL 15–19.

@@ -18,6 +18,29 @@ draft: true
 
 表中的方括号表示可省略的参数。调用 `legacy_int32` 时保留原来的输入类型。字符串族支持的算法名为 `city64`、`city128`、`crc32`、`lookup2`、`lookup3`、`lookup3be`、`lookup3le`、`murmur3`、`md5`、`pgsql84`、`siphash24`、`spooky`。算法名区分大小写，复算旧列时照录原标识。
 
+## 移除旧扩展前 {#retire}
+
+先确认写入旧值的机器端序。`city64`、`city128`、`lookup2`、`lookup3`、`murmur3`、`pgsql84`、`spooky` 七种历史算法按 hashlib 1.1 的小端实现重算。若旧库来自大端机器，先取该库的落盘样本逐值核对，再切换读取路径。文本输入还要核对旧库的数据库编码。
+
+将改写表达式与存量列逐行比较，同时核对 SQL 返回类型。如果应用捕获未知 hashlib 算法名的错误，将对应的 SQLSTATE 分支从 `XX000` 调整为 `22023`。改写引用旧函数的生成列表达式，重建表达式索引，更新视图定义。这些对象通过 OID 绑定旧函数。复核重算结果后，在迁移演练中用 `DROP EXTENSION ... RESTRICT` 检查剩余依赖。[迁移合同](/zh/spec/pg_hash/design/#migration)
+
+在每个旧库运行以下查询，列出直接依赖这两个扩展成员函数的对象。应用代码中的调用需另行盘点。
+
+```sql
+SELECT e.extname, p.oid::regprocedure AS old_function,
+       pg_catalog.pg_describe_object(d.classid, d.objid, d.objsubid) AS dependent
+FROM pg_catalog.pg_extension e
+JOIN pg_catalog.pg_depend member
+  ON member.refclassid = 'pg_catalog.pg_extension'::regclass
+ AND member.refobjid = e.oid AND member.deptype = 'e'
+ AND member.classid = 'pg_catalog.pg_proc'::regclass
+JOIN pg_catalog.pg_proc p ON p.oid = member.objid
+JOIN pg_catalog.pg_depend d
+  ON d.refclassid = 'pg_catalog.pg_proc'::regclass AND d.refobjid = p.oid
+WHERE e.extname IN ('hashlib', 'xxhash')
+ORDER BY e.extname, old_function, dependent;
+```
+
 ## 保留有符号结果以及 IV 的省略方式 {#iv}
 
 ```sql

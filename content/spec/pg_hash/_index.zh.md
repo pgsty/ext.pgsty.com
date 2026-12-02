@@ -22,7 +22,7 @@ menus:
 
 [算法、位序与兼容合同](design/) · [共同设计约定](/zh/spec/extension-design/) · [用户手册](/zh/docs/pg_hash/)
 
-复核固定向量、112 个 CRC 模型、对照两个旧实现的 29 条改写及持久化值。历史 Linux x86_64 测量使用模拟环境，原生性能须独立记录。当前安装 SQL 见 `pg_hash/sql/pg_hash--0.1.0.sql`。按版本的实测、例外及原始证据位置见实现仓库的 `pg_hash/ACCEPTANCE.md`。完整独立审查任务保存在伴生站源码的 `prompts/review/pg_hash.md`。
+复核固定向量、112 个 CRC 模型、对照两个旧实现的 29 条改写及持久化值。0.1.0 发版前的复验覆盖原生 arm64 和 x86_64，两台宿主机分别记录了短输入、长输入与行外存储的 CRC 成本。当前安装 SQL 见 `pg_hash/sql/pg_hash--0.1.0.sql`。按版本的实测、例外及原始证据位置见实现仓库的 `pg_hash/ACCEPTANCE.md`。完整独立审查任务保存在伴生站源码的 `prompts/review/pg_hash.md`。
 
 ## 设计沿革 {#history}
 

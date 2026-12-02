@@ -23,6 +23,8 @@ CRC-32/ISO-HDLC | 32 | 3421780262 | t
 
 The catalog freezes 112 named models with widths from 3 to 64 bits. Look up an accepted alias in `aliases`. Names match ASCII letters case-insensitively and keep whitespace significant. `poly`, `init` and `xorout` contain the polynomial, initial register and final XOR mask. `refin` and `refout` describe reflection. For width 64, bigints with their high bit set display as negative. [RevEng CRC catalogue](https://reveng.sourceforge.io/crc-catalogue/)
 
+On PostgreSQL 18 and later, `pg_catalog.crc32(payload::bytea)` computes CRC-32/ISO-HDLC and `pg_catalog.crc32c(payload::bytea)` computes CRC-32/ISCSI. Use those calls when the protocol fixes the model and the application targets PostgreSQL 18 or later. Use the named model in `hash.crc` for queries shared across PostgreSQL 15–19, or when the protocol selects the model at runtime.
+
 ## Compute a checksum on the payload {#adler}
 
 ```sql

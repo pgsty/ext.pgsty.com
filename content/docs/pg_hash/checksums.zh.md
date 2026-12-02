@@ -23,6 +23,8 @@ CRC-32/ISO-HDLC | 32 | 3421780262 | t
 
 本版本收录 112 个模型，位宽为 3–64。可接受的别名在 `aliases` 中。名称按 ASCII 忽略大小写，首尾空白仍参与匹配。`poly`、`init`、`xorout` 分别是多项式、寄存器初值和最终异或掩码，`refin` 和 `refout` 描述输入与输出的位反转。宽度为 64 时，高位为 1 的 bigint 会显示为负数。[RevEng CRC 模型目录](https://reveng.sourceforge.io/crc-catalogue/)
 
+在 PostgreSQL 18 及以上版本，协议指定 CRC-32/ISO-HDLC 时可直接用 `pg_catalog.crc32(payload::bytea)`，指定 CRC-32/ISCSI 时可用 `pg_catalog.crc32c(payload::bytea)`。需要在 PG 15–19 共用查询，或需要按协议字段选择模型时，用 `hash.crc` 并传入模型名称。
+
 ## 校验实际载荷 {#adler}
 
 ```sql

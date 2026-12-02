@@ -18,6 +18,29 @@ draft: true
 
 Square brackets mark optional argument positions in the table. Keep the old integer input type when calling the overloaded `legacy_int32`. The case-sensitive identifiers for the string families are `city64`, `city128`, `crc32`, `lookup2`, `lookup3`, `lookup3be`, `lookup3le`, `murmur3`, `md5`, `pgsql84`, `siphash24`, `spooky`. Select the same identifier the old column used.
 
+## Before retiring the old extension {#retire}
+
+Check the source machine’s byte order. The legacy results for `city64`, `city128`, `lookup2`, `lookup3`, `murmur3`, `pgsql84` and `spooky` follow the little-endian hashlib 1.1 implementations. For data written on a big-endian machine, compare saved values from that deployment before switching readers. A text argument also depends on the database encoding.
+
+Compare the rewritten expression against the stored column, including its SQL type. Update application error handling for unknown hashlib algorithm names from `XX000` to `22023`. Rewrite generated-column expressions, rebuild expression indexes and update view definitions that reference the old functions. PostgreSQL tracks these references by object ID. After checking the recomputed values, use `DROP EXTENSION ... RESTRICT` in a migration rehearsal to identify any remaining dependencies.
+
+Run this query in each database to find objects that refer directly to functions owned by the two old extensions. Check application queries separately.
+
+```sql
+SELECT e.extname, p.oid::regprocedure AS old_function,
+       pg_catalog.pg_describe_object(d.classid, d.objid, d.objsubid) AS dependent
+FROM pg_catalog.pg_extension e
+JOIN pg_catalog.pg_depend member
+  ON member.refclassid = 'pg_catalog.pg_extension'::regclass
+ AND member.refobjid = e.oid AND member.deptype = 'e'
+ AND member.classid = 'pg_catalog.pg_proc'::regclass
+JOIN pg_catalog.pg_proc p ON p.oid = member.objid
+JOIN pg_catalog.pg_depend d
+  ON d.refclassid = 'pg_catalog.pg_proc'::regclass AND d.refobjid = p.oid
+WHERE e.extname IN ('hashlib', 'xxhash')
+ORDER BY e.extname, old_function, dependent;
+```
+
 ## Preserve signed values and omitted IVs {#iv}
 
 ```sql
