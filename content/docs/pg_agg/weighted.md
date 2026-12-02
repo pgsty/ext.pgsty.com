@@ -28,6 +28,8 @@ FROM parcels;
 
 A NULL observation or weight skips the pair. For the remaining pairs, a negative, infinite or NaN weight raises an error. Zero weight contributes nothing. No positive-weight observations yields NULL. The population variance divides the weighted sum of squared deviations by the sum of weights.
 
+With unit weights, the three values `1e16`, `1e16 + 2` and `1e16 + 4` have population variance `8/3`. Their deviations from the mean are −2, 0 and 2. The aggregate and paired-array functions retain the small differences when combining observations.
+
 For a discrete quantile, sort the observations and take the first value whose cumulative weight reaches the threshold. Fractions 0 and 1 select the smallest and largest positive-weight observations. The threshold uses `float8` multiplication, so at an exact rank boundary rescaling all weights can change the selected observation. Keep `q` fixed across positive-weight rows and within [0, 1].
 
 ```sql

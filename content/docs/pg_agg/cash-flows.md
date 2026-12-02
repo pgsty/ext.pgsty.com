@@ -42,6 +42,8 @@ Cash flows on the same date are netted first, and zero-net days drop out. A NULL
 
 The two-argument form starts at 0.1. An explicit guess must be finite, greater than −1 and constant over participating rows. A NULL guess gives NULL. If the iteration leaves the rate domain or fails to converge it returns NULL. All amounts and dates must be finite.
 
+Annual payments of −100, 240 and −144 have one repeated root at 20%. Reducing the final payment to −144.00000000000003 removes that root and the result is NULL. When discounted payments nearly cancel and the slope is small, the solver recomputes the Newton step from the daily net amounts at higher precision.
+
 ## Function signatures {#functions}
 
 | Signature | Returns | Meaning |
