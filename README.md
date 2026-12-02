@@ -5,7 +5,7 @@ English and Chinese documentation for acdat, pgs3 and pg_opencc (SQL name `openc
 | Directory | Contents |
 | --- | --- |
 | `content/docs/` | Task guides and SQL references |
-| `content/spec/` | Chinese engineering specifications at `/zh/spec/`, with links to tagged sources |
+| `content/spec/` | Chinese design proposals and engineering specifications for tagged releases at `/zh/spec/` |
 | `content/release/` | One bilingual note per version |
 | `content/blog/` | Site announcements |
 | `content/download*.md` | Generated Pigsty RPM and DEB matrices |
