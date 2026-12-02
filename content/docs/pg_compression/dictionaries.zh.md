@@ -51,6 +51,8 @@ t
 
 给每份新字典分配业务版本号，并在压缩行中保存这个版本的引用。重新训练后仍须保留旧字典，备份时两者一起备份。不同字典可能有相同的 32 位 ID，按 ID 可找候选，最终以完整字节确定身份。头部损坏会报错，读出 ID 也只能说明头部可读。
 
+整批使用同一版本时，可以在查询开始时取一次字典。例如传 `dict => (SELECT d || ''::bytea FROM saved_dict WHERE version = 1)`，并在 `version` 上建唯一键。拼接空 `bytea` 会把字典还原为内存中的字节，省去逐行读取大字典的 TOAST 开销。用 `EXPLAIN (ANALYZE, BUFFERS)` 检查该子查询只执行一次。批量解压时按版本筛出对应的行。[固定语料实测](/zh/spec/pg_compression/design/#measurements)
+
 ## 函数签名 {#functions}
 
 | 签名 | 返回类型 | 用途 |

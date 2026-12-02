@@ -51,6 +51,8 @@ t
 
 Assign each new dictionary a version in your own table. Store a reference to that version with every compressed row, and retain old versions when retraining. A 32-bit dictionary ID can be shared by different byte sequences. Use the ID to locate a candidate and the exact bytes to identify the dictionary. A malformed header raises an error. Use full validation to check the payload.
 
+For a batch that uses one known version, fetch the dictionary once. For example, pass `dict => (SELECT d || ''::bytea FROM saved_dict WHERE version = 1)`, with a unique key on `version`. Concatenating an empty `bytea` materializes the dictionary bytes. Check that the subquery runs once in `EXPLAIN (ANALYZE, BUFFERS)`. This saves repeated TOAST reads for a large dictionary. When reading a batch, select only rows written with that version.
+
 ## Function signatures {#functions}
 
 | Signature | Returns | Meaning |

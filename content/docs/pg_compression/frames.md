@@ -42,6 +42,12 @@ A stream can contain multiple complete members of the same format. Zstandard and
 
 Different encoder versions can produce different bytes for the same plaintext. Keep the frame in an ordinary `bytea` column and use the original value when defining content identity. For routine reads, decompress directly to avoid decoding each stream twice.
 
+## Choose how much to compress at once {#storage}
+
+For records fetched by key, store one frame per row and index the key. For an archive normally read in full, a single frame lets the encoder reuse patterns across records. Reading one record from that frame requires decoding the whole value.
+
+For many short records with similar fields, try Zstandard level 3 with a shared dictionary. Train it on a sample, then measure the compressed size of rows held out of training. Include the dictionary table and indexes in the storage total, and time the queries your application uses. [Dictionary retention](/docs/pg_compression/dictionaries/#keep)
+
 ## Function signatures {#functions}
 
 | Signature | Returns | Meaning |
