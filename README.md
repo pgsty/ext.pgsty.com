@@ -14,7 +14,14 @@ English and Chinese documentation for acdat, pgs3 and pg_opencc (SQL name `openc
 
 Use Hugo Extended 0.168.0 or newer and the Go version in `go.mod`.
 
-The pg_agg 0.6.0 source manual is available in the development preview. With `make dev`, open `/docs/pg_agg/` or `/zh/docs/pg_agg/`. The [English](content/docs/pg_agg/_index.md) and [Chinese](content/docs/pg_agg/_index.zh.md) source pages link to each function family.
+Run `make dev` to browse the source manuals for the four SQL extensions in development. Open `/docs/<extension>/` for English or `/zh/docs/<extension>/` for Chinese.
+
+| Extension | English | 中文 |
+| --- | --- | --- |
+| `pg_agg` 0.6.0 | [Exact aggregates and array statistics](content/docs/pg_agg/_index.md) | [精确聚合与数组统计](content/docs/pg_agg/_index.zh.md) |
+| `pg_compression` 0.1.0 | [Compressed frames and dictionaries](content/docs/pg_compression/_index.md) | [压缩帧与字典](content/docs/pg_compression/_index.zh.md) |
+| `pg_codec` 0.1.0 | [Reversible text representations](content/docs/pg_codec/_index.md) | [可逆文本编码](content/docs/pg_codec/_index.zh.md) |
+| `pg_hash` 0.1.0 | [Fingerprints, checksums and routing](content/docs/pg_hash/_index.md) | [指纹、校验和与分桶](content/docs/pg_hash/_index.zh.md) |
 
 ```bash
 make dev
