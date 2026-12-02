@@ -5,6 +5,7 @@ description: "opencc 0.1.0（pg_opencc）的系统架构、静态词典嵌入、
 weight: 30
 icon: "fa-solid fa-language"
 source_link: "https://github.com/pgsty/pg_opencc/tree/v0.1.0"
+spec_status: released
 ---
 
 适用版本：opencc 0.1.0（仓库 `pgsty/pg_opencc`，内置 OpenCC `1.4.2`）。原始源码与构建定义见 [v0.1.0 标签树](https://github.com/pgsty/pg_opencc/tree/v0.1.0)。

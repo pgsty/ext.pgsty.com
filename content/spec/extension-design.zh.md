@@ -6,6 +6,8 @@ date: 2026-12-02T00:00:00+08:00
 author: "Codex"
 weight: 90
 icon: "fa-solid fa-ruler-combined"
+draft: true
+spec_status: maintained
 ---
 
 ## 调研范围 {#scope}
@@ -18,12 +20,12 @@ Codex，2026 年 12 月 2 日收敛。起点是 @Ron 的《PGSTY 扩展合集 PR
 
 ## 安装与命名 {#installation}
 
-| SQL 扩展名 | 固定模式 | 首版职责 | 有效设计文件（相对于 `content/spec/`） |
+| SQL 扩展名 | 固定模式 | 当前实现 | 现行工程规格 |
 | --- | --- | --- | --- |
-| `pg_compression` | `compression` | gzip、zlib、zstd、LZ4 帧，含 zstd 字典训练 | `pg_zlib/design.zh.md` |
-| `pg_codec` | `codec` | 字节表示、整数、UUID 短码、Sqids 和百分号编码 | `pg_codec/design.zh.md` |
-| `pg_hash` | `hash` | 固定位宽哈希、CRC、HMAC、分桶及历史值重算 | `pg_hash/design.zh.md` |
-| `pg_agg` | `agg` | 第 0 环六个聚合名、十一个签名 | `pg_agg/api.zh.md`、`pg_agg/architecture.zh.md` |
+| `pg_compression` | `compression` | 0.1.0，7 名 / 8 签名，含 zstd 字典训练 | [压缩帧与字典](/zh/spec/pg_compression/design/) |
+| `pg_codec` | `codec` | 0.1.0，11 名 / 11 签名 | [编码与短码](/zh/spec/pg_codec/design/) |
+| `pg_hash` | `hash` | 0.1.0，25 名 / 57 签名 | [稳定哈希与兼容值](/zh/spec/pg_hash/design/) |
+| `pg_agg` | `agg` | 0.6.0，60 名 / 83 签名，六环齐备 | [函数合同](/zh/spec/pg_agg/api/) · [架构与性能门槛](/zh/spec/pg_agg/architecture/) |
 
 **2026-12-02，@Ron 的发行与命名裁决。** PGSTY 自行决定发行版中每个扩展名对应的实现。聚合恢复工作名 `pg_agg`，安装名与日常使用的 `agg` 一致。第三方同名项目与本实现各自独立，同一 PostgreSQL 安装只能提供其中一份同名 control 文件。压缩采用类别名 `pg_compression`，四种线格式中的 `zlib` 只表示一种封装。编码采用 `pg_codec`，覆盖进制、百分号与短码的可逆表示。
 
@@ -31,7 +33,7 @@ Codex，2026 年 12 月 2 日收敛。起点是 @Ron 的《PGSTY 扩展合集 PR
 
 各 control 文件显式设置 `schema` 和 `relocatable = false`。示例和持久化定义使用限定名，如 `compression.compress(...)`。遇到同名业务 schema 时，安装前须核对其属主、`CREATE` 授权和对象冲突。[扩展控制文件](https://www.postgresql.org/docs/19/extend-extensions.html)
 
-以 `trusted = true` 为交付目标。通过安装与升级脚本审查后，具有当前数据库 `CREATE` 权限的角色即可安装。由此路径安装时，调用者拥有扩展对象，C 函数等成员默认归引导超级用户。验收覆盖全新安装、已有同名对象时的安全失败、普通调用者可用的接口，以及资源上限的修改权限。[CREATE EXTENSION](https://www.postgresql.org/docs/19/sql-createextension.html)
+四个 control 都设置 `trusted = true`。通过安装与升级脚本审查后，具有当前数据库 `CREATE` 权限的角色即可安装。由此路径安装时，调用者拥有扩展对象，C 函数等成员默认归引导超级用户。验收覆盖全新安装、已有同名对象时的安全失败、普通调用者可用的接口，以及资源上限的修改权限。[CREATE EXTENSION](https://www.postgresql.org/docs/19/sql-createextension.html)
 
 在 PostgreSQL 18.7 的空库中，用只有数据库 `CREATE` 权限的角色安装一个固定 schema 的 trusted 测试扩展。自动创建的 schema 归安装者，另一业务角色默认有函数的 `EXECUTE` 权限，却没有 schema 的 `USAGE` 权限。多用户部署可由 DBA 预建并持有 schema，向使用者授予 `USAGE`，将 `CREATE` 留给管理角色。验收时由独立业务角色实际调用函数。[Schema 权限](https://www.postgresql.org/docs/19/ddl-schemas.html#DDL-SCHEMAS-PRIV)
 
@@ -47,24 +49,28 @@ Codex，2026 年 12 月 2 日收敛。起点是 @Ron 的《PGSTY 扩展合集 PR
 
 ## 合集验证 {#contract-checks}
 
-在 Debian 13 aarch64 与 x86_64（Apple Silicon 上模拟运行）的 PG 15.20、16.16、17.12、18.7、19.0 上从源码安装全部四个扩展。首版逐库核对压缩 8、编码 11、哈希 57、聚合 11 个公开签名，合计 87 个。每库在 326 种搜索路径下执行限定名、CRC 对照与第 0 环聚合，随后备份恢复含压缩值和持久视图的数据库，再次运行同一组断言。Homebrew PG 19.0 也通过四库回归及同库调用。联合用例在 `pg_codec/test/collection.sql`，从该仓库运行 `PGDATABASE=测试库 make collection-test`。
+第 0 环时期的短名复验在 Debian 13 aarch64 与 x86_64（Apple Silicon 上模拟运行）的 PG 15.20、16.16、17.12、18.7、19.0 上从源码安装全部四个扩展。首版逐库核对压缩 8、编码 11、哈希 57、聚合 11 个公开签名，合计 87 个。每库在 326 种搜索路径下执行限定名、CRC 对照与第 0 环聚合，随后备份恢复含压缩值和持久视图的数据库，再次运行同一组断言。Homebrew PG 19.0 也通过四库回归及同库调用。联合用例在 `pg_codec/test/collection.sql`，从该仓库运行 `PGDATABASE=测试库 make collection-test`。
 
-以下数据记录采用长名的上一版规格，仅作历史对照。2026-12-02 在独立 PG 18.7 库安装了 159 个返回 NULL 的同签名桩：压缩 8、编码 11、哈希 57、聚合六环 83。其中首版为 87 个签名。聚合首版按原有效架构的元数和类型展开为 11 个，早期横评误计为 12；按键取前 N 行的 `max_by`、`min_by` 重载同在第 1 环。326 种搜索路径 × 3,381 种调用共 1,102,206 次解析，未出现同一写法随路径改变而成功绑定到另一对象的情况。覆盖旧稿 242 种反例、具名参数、绑定参数、带类型及未定类型的实参。另查 PG 15–19 五个发布标签的函数目录和系统函数 SQL，四家合计 103 个公开名均无交集；PG 18.7 为实际运行版本。
+2026-12-02 以四仓当前实现逐一重建 Debian 13 arm64 的 PG 15.20、16.16、17.12、18.7、19.0。每版从扩展成员目录数得 103 个模式限定名称、159 个公开签名，其中聚合 53 个（压缩训练 2 个、`pg_agg` 51 个）。五个库各通过 `pg_codec/test/collection.sql` 的 326 种搜索路径。该套件抽查跨模式调用，全部接口的逐值验收见各实现仓库的 `ACCEPTANCE.md`。`compression.is_valid` 和 `codec.is_valid` 各自占一个限定名称。
+
+以下数据记录采用长名的上一版规格，仅作历史对照。2026-12-02 在独立 PG 18.7 库安装了 159 个返回 NULL 的同签名桩：压缩 8、编码 11、哈希 57、聚合六环 83。其中首版为 87 个签名。聚合首版按原有效架构的元数和类型展开为 11 个，早期横评误计为 12；按键取前 N 行的 `max_by`、`min_by` 重载同在第 1 环。326 种搜索路径 × 3,381 种调用共 1,102,206 次解析，未出现同一写法随路径改变而成功绑定到另一对象的情况。覆盖旧稿 242 种反例、具名参数、绑定参数、带类型及未定类型的实参。另查 PG 15–19 五个发布标签的函数目录和系统函数 SQL，该版四家合计 103 个公开名均未与所查系统函数重名；PG 18.7 为实际运行版本。
 
 PG 18.7 的按需加载 C 模块实测：有角色管理权的账号可以改目标角色的 `work_mem`，取得 `GRANT SET ON PARAMETER` 后才能为该角色设置受限上限。无参数权限的账号在加载前 SET 出现的占位值，到首次加载会告警并恢复授权默认值。另将预算从 256 MB 调低到 32 MB，重跑已准备的 64 MB 常量调用，误标 IMMUTABLE 的函数复用了旧值，STABLE 的函数重新检查并报 `54000`。PG 15 与 PG 16 起的角色管理授权条件有别，部署须按目标主版本配置。[PG 参数权限](https://www.postgresql.org/docs/19/sql-grant.html) · [内核关于准备语句与易变性的说明](https://www.postgresql.org/docs/19/xfunc-volatility.html)
 
 ## 旧扩展如何迁移 {#migration}
 
-下表按原目录的 21 个已打包项目计，每包只算一次。整包候选要求每类公开用法都有对应路径，条件迁移只对列出的工作负载成立。9 个粗略可迁来源中，gzip 和三个聚合包有语义条件，zstd 和 lower_quantile 各缺一类接口，pg_base58 的错误契约有差异。两个哈希包的所有旧签名都有改写，其中 hashlib 的错误码另有差异。
+下表记录聚合第 0 环时的改写范围，按原目录的 21 个已打包项目计，每包只算一次。整包候选要求每类公开用法都有对应路径，条件迁移只对列出的工作负载成立。9 个粗略可迁来源中，gzip 和三个聚合包有语义条件，zstd 和 lower_quantile 各缺一类接口，pg_base58 的错误契约有差异。两个哈希包的所有旧签名都有改写，其中 hashlib 的错误码另有差异。
 
-| 首版 | 整包改写候选（待差分） | 有条件迁移，保留包 | 存在缺口，保留包 |
+| 首版 | 整包改写候选 | 有条件迁移，保留包 | 存在缺口，保留包 |
 | --- | --- | --- | --- |
 | 压缩 3 | — | gzip（成员数、明文字节、级别和持久化表达式） | bzip、zstd（原始字典、首帧头长度） |
 | 编码 5 | — | pg_base58（两个入口已有改写，坏字符的错误码改变） | base36、base62（已存类型），url_encode（URI），pg_hashids（二批） |
 | 哈希 2 | xxhash（十个旧签名，五个输出须转回 varchar） | hashlib（十九个旧签名可重算小端值；未知算法的错误码改变） | — |
 | 聚合 11 | — | first_last_agg、argm、quantile（排序键、NULL 或组内分位参数） | lower_quantile、count_distinct、extra_window_functions、financial、aggs_for_vecs、aggs_for_arrays、weighted_statistics、pg_statkit |
 
-**21 包中有 1 个整包改写候选、6 个条件迁移、14 个存在缺口。当前实际可下架 0 个。** 早期横评尚未冻结 pg_base58 的新签名，也低估了 hashlib 的错误差异。pg_base58 0.0.1 解坏串触发 Rust `expect`，pgrx 0.20.1 映射为 `XX000`；hashlib 1.1 找不到算法时调用裸 `elog(ERROR)`，也是 `XX000`。两套新接口均报 `22023`。依赖旧 SQLSTATE 的调用都须改写。xxhash 是唯一可整包进入差分验收的候选。[hashlib 的错误分支](https://github.com/markokr/pghashlib/blob/08d47c780d57925092f232358de5cdb96c62f45e/src/pghashlib.c#L141-L147) · [pg_base58 源码](https://github.com/Fell-x27/pg_base58/blob/0acd4422f4dc862eb0f691605a93fbef248cdfc3/src/lib.rs#L6-L14) · [pgrx 错误映射](https://github.com/pgcentralfoundation/pgrx/blob/357d7580436f0b637d81741aa68fdb1a4c3d394d/pgrx-pg-sys/src/submodules/panic.rs#L865-L890)
+**第 0 环时为 1 个整包改写候选、6 个条件迁移、14 个存在缺口。** 早期横评尚未冻结 pg_base58 的新签名，也低估了 hashlib 的错误差异。pg_base58 0.0.1 解坏串触发 Rust `expect`，pgrx 0.20.1 映射为 `XX000`；hashlib 1.1 找不到算法时调用裸 `elog(ERROR)`，也是 `XX000`。两套新接口均报 `22023`。依赖旧 SQLSTATE 的调用都须改写。xxhash 是唯一整包改写候选。`pg_hash/ACCEPTANCE.md` 已记录 10 条 xxhash 改写的类型、值与 NULL 差分。旧包供应和已有持久依赖仍单独核对。[hashlib 的错误分支](https://github.com/markokr/pghashlib/blob/08d47c780d57925092f232358de5cdb96c62f45e/src/pghashlib.c#L141-L147) · [pg_base58 源码](https://github.com/Fell-x27/pg_base58/blob/0acd4422f4dc862eb0f691605a93fbef248cdfc3/src/lib.rs#L6-L14) · [pgrx 错误映射](https://github.com/pgcentralfoundation/pgrx/blob/357d7580436f0b637d81741aa68fdb1a4c3d394d/pgrx-pg-sys/src/submodules/panic.rs#L865-L890)
+
+六环交付后，`count_distinct`、`financial`、`aggs_for_arrays` 新增有条件的改写。按相同的 21 包口径，现为 **1 个整包改写候选、9 个条件迁移、11 个仍有缺口**。实际下架数仍为 0。对应的空组、时间粒度与数组布局见[聚合迁移表](/zh/spec/pg_agg/architecture/#legacy)。
 
 1. **并存安装。** 记录旧扩展版本和安装 schema，另行安装新扩展。用两个限定名对照生产样本，比较值、类型、SQL NULL、错误和命名参数。对压缩值等可互操作但字节表示有条件的格式，使用该栏目的验收标准。
 2. **找出依赖。** 用下列查询列出直接依赖，随后检查视图的重写规则、表达式索引、生成列、约束以及使用旧类型的列。另查客户端 SQL 和动态 SQL，这些调用可能没有目录依赖记录。[PostgreSQL 依赖跟踪](https://www.postgresql.org/docs/19/ddl-depend.html)
@@ -110,16 +116,16 @@ ORDER BY 1, 2;
 
 | 项目 | 发布前需留下的证据 |
 | --- | --- |
-| 平台 | 目标为 PG 15–19，覆盖 Pigsty 支持的 Linux 发行版及 x86_64、aarch64，macOS 通过 PGSTY Homebrew tap 分发。按包记录实际通过的组合。 |
-| 安装和升级 | 比对全新安装、从前一扩展版本 `ALTER EXTENSION … UPDATE`、旧大版本带数据 `pg_upgrade` 后的函数清单、定义和业务结果。备份恢复同时检查成员与依赖对象。 |
+| 平台 | 目标为 PG 15–19，覆盖 Pigsty 支持的 Linux 发行版及 x86_64、aarch64，macOS 验证 Homebrew PostgreSQL。软件包可用性以发布清单为准。按包记录实际通过的组合。 |
+| 安装和升级 | 比对全新安装与服务器带数据 `pg_upgrade` 后的函数清单、定义和业务结果。`pg_agg` 另验 0.1.0 至 0.6.0 的五步 `ALTER EXTENSION … UPDATE`。其余三个首版没有已发布的前版升级入口。备份恢复同时检查成员与依赖对象。 |
 | 结果与兼容 | 以固定版本上游的 SQL 和回归用例、标准测试向量，以及旧新扩展同库的差分结果为准。对浮点误差、同值排序、压缩字节等例外逐项定义比较方式。 |
 | 性能 | 对相同输入复用同一组 SQL、硬件、库版本与会话配置，记录输入规模、延迟或吞吐以及内存峰值。各栏目里的门槛是验收目标，实测结果随版本发布。 |
-| 许可 | 扩展本体计划使用 Apache-2.0。逐项核对移植来源与版本，保留宽松许可代码的原始版权和许可，汇入分发材料及 NOTICE。对 GPL、AGPL、LGPL 来源按项目约定隔离重写，只使用公开规范和允许使用的向量。未声明许可的实现也按独立实现处理。 |
+| 许可 | 四个扩展本体使用 Apache-2.0。逐项核对移植来源与版本，保留宽松许可代码的原始版权和许可，汇入分发材料及 NOTICE。对 GPL、AGPL、LGPL 来源按项目约定隔离重写，只使用公开规范和允许使用的向量。未声明许可的实现也按独立实现处理。 |
 | 版本 | 0.x 允许讨论和调整 API。1.0 起公开 SQL 接口只增不删，后续版本提供可测试的升级路径。持久化值依赖的字母表、哈希算法等，按各自规格冻结。 |
 
-## 开发顺序与待定决策 {#roadmap}
+## 已交付范围与后续决策 {#roadmap}
 
-压缩首发四种线格式。编码首发八项能力，Hashids 放在二批并沿用版本固定的实现。哈希保留新名的旧值重算路径。聚合先做第 0 环，第 1 环的 `set_agg` 和第 5 环的数组标量按各自用途与基准验收。提前一个去重函数仍不能覆盖整个旧包。四份设计均按范围、完整签名与属性、输入及错误、资源与并行、旧包改写、向量与未验项交付。
+压缩已实现四种线格式，编码已实现八项能力，哈希支持按旧算法重算持久化值。聚合六环均已通过本地开发验收，含第 1 环的 `set_agg` 和第 5 环的单数组标量。Hashids 和下表中的新能力仍按后续范围处理。
 
 | 能力边界 | 归属与验收 |
 | --- | --- |
@@ -128,4 +134,4 @@ ORDER BY 1, 2;
 | 标识 | 已有标识的可逆表示归编码。命名空间 UUID v3/v5 由 `uuid-ossp` 提供，时钟、随机和序列生成由内核或原项目提供。 |
 | CBOR、MessagePack | 两种协议都有 jsonb 无法无损表示的值。通用互转继续用原项目，四家首版均不接手。 |
 
-发布前尚须决定仓库与 CI 如何组织、哪些 Pigsty 模板默认安装。目录只有在整包通过差分、依赖与恢复验收后才标为由新包取代。在此之前继续供应旧包。
+发行打包、首次公开发布和 Pigsty 模板默认安装另行决定。只有整包迁移、依赖与恢复均有对应证据，目录才可标为由新包取代。

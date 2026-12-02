@@ -3,15 +3,16 @@ title: "pg_agg 接口设计"
 linkTitle: "接口设计"
 weight: 30
 icon: "fa-solid fa-code"
-description: "pg_agg 为分组与窗口查询提供精确聚合，在 agg 模式下调用。首版 6 个名称、11 个签名。六环规划共 60 个名称、83 个签名，包含第 5 环面向单个数组的 24 个标量函数名。"
+description: "pg_agg 为分组与窗口查询提供精确聚合，在 agg 模式下调用。0.6.0 已交付六环共 60 个名称、83 个签名，包含第 5 环面向单个数组的 24 个标量函数名。"
 date: 2026-12-02T00:00:00+08:00
 author: "Codex"
 draft: true
+spec_status: maintained
 ---
 
 ## 结论 {#verdict}
 
-Codex，2026-12-02 修订，待评审。SQL 扩展名为 `pg_agg`，固定 schema 为 `agg`。内核先例以 PostgreSQL `REL_19_0` 为准。12 月 1 日的原型及参考 SQL 测量，与 12 月 2 日完成的 18.7 新签名桩解析，分别列在[核对记录](#verified)。
+本页维护 0.6.0 六环的函数合同。SQL 扩展名为 `pg_agg`，固定 schema 为 `agg`。内核先例以 PostgreSQL `REL_19_0` 为准。12 月 1 日的原型及参考 SQL 测量，与 12 月 2 日完成的 18.7 新签名桩解析，分别列在[核对记录](#verified)。
 
 接口由三样东西组成。
 
@@ -533,6 +534,8 @@ INSERT INTO v VALUES (1, 1, '{1,10,NULL}'), (2, 2, '{2,NULL,NULL}'), (3, 3, '{6,
 
 ## 核对过什么 {#verified}
 
+**0.6.0 成品。** 六环分别通过开发验收。`pg_agg/ACCEPTANCE.md` 按环保存真实查询、参考值、错误与计划、升级和配对计时。2026-12-02 在 Debian 13 arm64 再次实装 PG 15–19，各版均为 51 个聚合、32 个数组标量签名。第 0 环的三个窗口场景继续执行[配对测量与 2 倍门槛](/zh/spec/pg_agg/architecture/#queries)。
+
 **2026-12-02，PG 18.7 旧命名方案的签名桩。** 四个扩展共 159 个公开签名，其中 `pg_agg` 的六环 83 个全部在同一 `agg` 模式建成。326 种搜索路径 × 3,381 种调用写法，共 1,102,206 次解析；在这个矩阵中，同一写法成功绑定不同对象的次数为 0，含原有的 242 种反例。桩体返回 NULL，测量的是解析目标和 SQLSTATE。原始 `~/tmp/ext-site/review-collection-convergence-codex-20261202/resolution.log` 第 1–12 行，逐项结果在同目录 `resolution.tsv.gz`。[共同验收记录](/zh/spec/extension-design/#sql)
 
 | 新桩调用（PG 18.7） | 解析结果 |
@@ -541,7 +544,7 @@ INSERT INTO v VALUES (1, 1, '{1,10,NULL}'), (2, 2, '{2,NULL,NULL}'), (3, 3, '{6,
 | `agg.array_histogram(n=>4,a=>ARRAY[1::float8],hi=>8::float8,lo=>0::float8)` | 乱序命名实参命中桶数为 `integer` 的数组标量 |
 | `agg.median(x=>1)` 与 `agg.median(x=>1) OVER ()` | 前者 `0A000`，后者命中 `agg.median(double precision)` |
 
-**2026-12-01，PG 18.7 历史桩和参考 SQL。** 下表保留旧桩的测量。其直方图桶数为 `bigint` / `bigint[]`，聚合未声明形参名，数组标量标为 `IMMUTABLE`。原始脚本与输出在 `~/tmp/ext-site/pg_agg-claude-20261201/api/`。预算、统计算法、合并与滑动帧仍须用成品验收。
+**2026-12-01，PG 18.7 历史桩和参考 SQL。** 下表保留旧桩的测量。其直方图桶数为 `bigint` / `bigint[]`，聚合未声明形参名，数组标量标为 `IMMUTABLE`。原始脚本与输出在 `~/tmp/ext-site/pg_agg-claude-20261201/api/`。此表仅记录原型，成品结果见本节开头的验收账本。
 
 | 核对的内容 | 结果 |
 | --- | --- |
@@ -733,15 +736,15 @@ GROUP BY src.group_id;
 | pg_statkit `statkit_range`、`statkit_cv_population`、`statkit_cv_sample`、`statkit_sem` | 对有效样本分别取 max−min、相应标准差除以 `nullif(均值,0)`、样本标准差除以 `sqrt(agg.array_count(a)::float8)` | 均值为零时旧 CV 返回 NULL；样本标准误保留样本量要求。[pg_statkit · descriptive.rs:203–228](https://github.com/kirdmi/pg_statkit/blob/dd386e23846e620ab13a6c98ec870f42630ceca2/src/descriptive.rs#L203-L228) |
 | pg_statkit 六个效应量函数和 `statkit_version` | 不带过来 | 效应量属于统计包 |
 
-## 实现后的复核项 {#open}
+## 版本维护时的复核项 {#open}
 
-合同已按本页各接口确定。以下事项留到实现验收。
+六环验收后的新实现仍应逐项比较下表。结果及适用平台在实现仓库的 `ACCEPTANCE.md` 登记。
 
 | 验收项 | 可独立复核的条件 |
 | --- | --- |
 | 签名与调用 | 分别列 PG 15–19 的公开对象；第 0 环按 6 名 11 签名验，第 1 环核对 `max_by` 和 `min_by` 两个三参重载，第 5 环按 24 名 32 个标量签名验。带名参数的 `OVER`、未定型参数与限定 schema 分别检查 |
 | 选值与排序 | 第 0 环核对二参取值的复合键、NULL 载荷、非默认 collation、并列键和无候选。第 1 环分别对正反两个方向核对 `bigint` 行数、截断处并列、无候选及有候选但 n=0 时的数组 |
-| 直方图 | 用 integer 和 integer[] 绑定桶数，按两种方向检查 NaN、无穷、相等边界、SQLSTATE、维长乘积、预算与共库时的 schema 限定。18.7 的新签名解析已通过，桶中计数与预算错误须验成品 |
+| 直方图 | 用 integer 和 integer[] 绑定桶数，按两种方向检查 NaN、无穷、相等边界、SQLSTATE、维长乘积、预算与共库时的 schema 限定。第 2、4 环已验桶中计数、边界和预算错误 |
 | 精确与浮点统计 | 对照内核分位的浮点取秩、按参与行计算的权重、等权与五倍权重的 8 / 7 反例、截尾边界及高阶矩的非有限值 |
 | XIRR | 按固定初猜复算两个根和五笔现金流，并覆盖同日抵消、迭代失败和无解输入 |
 | 状态、权限与计划 | 对 `STABLE STRICT` 数组标量复用预备语句并改变预算；分别核对 PG 15 / 16+ 角色权限、参数授权、组与 worker 的分配及 `54000`。[架构验收](/zh/spec/pg_agg/architecture/#acceptance) |

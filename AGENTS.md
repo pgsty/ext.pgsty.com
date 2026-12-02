@@ -41,7 +41,7 @@ The docs have two readers: a person deciding whether this project is worth trust
 
 2. **What belongs in the docs**:
    - Describe the current release. Fixed bugs, version history, SQLSTATE codes, WAL and page internals, and toolchain versions belong in release notes. Name a version only where it changes what the reader does ("parallel builds need PostgreSQL 17+").
-   - Unreleased work on `main` does not appear.
+   - Keep source-version manuals and contracts for the four development extensions in draft pages. Publish release guides from tagged sources.
    - Apply the deletion test to every sentence: if it were gone, what would the reader do wrong? Delete sentences without an answer. Keep every condition and limit a real workload hits, stated once in a "Limits" or "Result order" section rather than in callouts throughout.
    - Approximation (recall, near-tie order, short results under selective filters, approximate sphere bounds) is explained once per product, with the SQL remedy, and linked from elsewhere.
    - Give decisions, not catalogues: the default, when to change it, and a tuning loop that ends by persisting the result.
@@ -65,6 +65,8 @@ The docs have two readers: a person deciding whether this project is worth trust
 ## Engineering documents
 
 Publish engineering specifications in Chinese under `/zh/spec/` using `.zh.md` files. Translate each released source in full, preserving sections, stable heading IDs, measurements, code and the distinction between design targets and measured results. Keep `source_link` and the applicable release. Link user-facing definitions to `/zh/docs/`. Update the engineering documents with each release that changes a design or its acceptance evidence.
+
+Use `content/spec/extension-design.zh.md` for the common contract and `content/spec/<extension>/` for its maintained implementation contract. Each repository records actual versions, platforms and outcomes in its own `ACCEPTANCE.md`. Draft product menus belong in page front matter so Hugo omits them from production. Closed proposals live under `content/spec/archive/` with their original wording, dates and anchors. Use `prompts/review/` for current review tasks and `prompts/archive/` for completed assignments. For draft changes also build with `-D` and run the same internal-link checker on the draft output.
 
 ## Adding an extension
 

@@ -7,11 +7,12 @@ description: "pg_agg 在 agg 模式下补充分组与滑动窗口所需的精确
 date: 2026-12-02T00:00:00+08:00
 author: "Codex"
 draft: true
+spec_status: maintained
 ---
 
 ## 结论 {#verdict}
 
-Codex，2026-12-02 修订，待评审。12 月 1 日的 PostgreSQL 18.7 原型、计划及测量列在[三条查询](#queries)。12 月 2 日的新桩实测列在[验收](#acceptance)，内核证据固定到 `REL_19_0`（`5c839a2a08b9b87a349be97371fac6c5a2873b10`）。[历史主稿](/zh/spec/pg_agg/) · [原兼容清单](/zh/spec/pg_agg/compatibility/)
+本页维护 0.6.0 的六环架构与性能验收。12 月 1 日的 PostgreSQL 18.7 原型、计划及测量列在[三条查询](#queries)。12 月 2 日的新桩实测列在[验收](#acceptance)，内核证据固定到 `REL_19_0`（`5c839a2a08b9b87a349be97371fac6c5a2873b10`）。[历史主稿](/zh/spec/archive/pg_agg/) · [原兼容清单](/zh/spec/archive/pg_agg/compatibility/)
 
 SQL 扩展 `pg_agg` 在固定 schema `agg` 提供分组与滑动窗口使用的普通聚合，补足按键选行、精确分位和去重。它以完整参数与分组键、支持函数、并行安全性和计划成本为条件，争取哈希分组和部分聚合。
 
@@ -26,9 +27,9 @@ SQL 扩展 `pg_agg` 在固定 schema `agg` 提供分组与滑动窗口使用的�
 
 还须有可指认的查询或旧入口、能核对的改写，以及在支持的发行版上不新增外部构建包的实现。结果按[全景规划](#rings)分期。由其他扩展负责的能力见[不收](#scope-never)。
 
-### 全景规划 {#rings}
+### 六环交付清单 {#rings}
 
-| 环 | 能力 | 新函数 | 吸收哪些来源的能力 | 开工前要备齐 |
+| 环 | 能力 | 新函数 | 吸收哪些来源的能力 | 各环验收依据 |
 | --- | --- | --- | --- | --- |
 | 0，首版 | 按键取一行、精确分位、去重计数 | `max_by(v,k)`、`min_by(v,k)` 各一个，`quantile_disc` 两个、`quantile_cont` 四个、`median` 两个、`count_distinct` 一个 | first_last_agg、argm、quantile 的有条件改写，lower_quantile、count_distinct 另给旧 SQL 后备式 | 通用 `median` 和 `count_distinct` 在规定滑动帧上的速度至少达到两层原生写法的 2 倍 |
 | 1，同状态延伸 | 每组按最大或最小键取前 n 行、众数、去重数组、MAD、截尾统计 | `max_by(v,k,n)`、`min_by(v,k,n)`、`most_common`、`set_agg`、`mad`、`trimmed_avg` 和四个截尾方差或标准差 | first_last 的头尾 n 项、count_distinct 的数组出口、trimmed_aggregates、median、pg_median_utils 的滚动中位数及 extra_window_functions 的帧内众数 | 首版通过验收，备齐两种排序方向的 `LIMIT n` 参考式、有界堆预算和合并用例 |
@@ -41,7 +42,7 @@ SQL 扩展 `pg_agg` 在固定 schema `agg` 提供分组与滑动窗口使用的�
 
 先交付有原生参考式、能复用状态结构并有直接查询需求的入口。第 5 环复用逐行算法，在单个数组上求值，用相关 `unnest` 子查询作对照。
 
-各环只表示交付先后。开工前按表中最后一列备齐验收依据。
+表中环号对应 0.1.0 至 0.6.0 的交付顺序。逐环实测与源码提交见 `pg_agg/ACCEPTANCE.md`。
 
 ### 首版做 {#scope-now}
 
@@ -61,7 +62,7 @@ SQL 扩展 `pg_agg` 在固定 schema `agg` 提供分组与滑动窗口使用的�
 | 需要持久状态或属于已有类型 | hll、tdigest、ddsketch、omnisketch、hdr_histogram、datasketches、topn，以及 roaringbitmap、istore、int128、pgvector 自带的聚合 | 草图与类型操作由原项目维护。TopN 虽可用 JSONB 表示摘要，仍有专用的频次估计、合并和提取语义 |
 | 依赖行序的专用窗口函数 | extra_window_functions | PG 19 为五个导航函数提供空值语法，PG 15–18 需要兼容入口时可继续使用旧包。28 个窗口签名中只有帧内众数有聚合方向，并列规则仍不同。[2.0 说明](https://github.com/xocolatl/extra_window_functions/blob/v2.0/README.md) |
 | 领域口径要有人负责 | pg_statkit 的效应量、weighted_statistics 的稀疏权重与 Harrell–Davis 分位、xicor、vasco、pg_math、pgquant、pg_ta、fbsql | 效应量、相关性检验、分布函数和量化金融属于统计包。xicor 和 vasco 是 GPL-3.0 |
-| 其他扩展的职责 | 数组逐元素算术、哈希指纹聚合、压缩字典训练、文档归并 | 数组算术归原项目。行指纹与多重集哈希由 pg_hash 另审，两家首版均不交付哈希指纹聚合。`compression.zstd_train_dict` 由压缩扩展规定样本顺序、版本及容量。JSON 拼装用内核，自定义深层求和另按领域定义。[哈希范围](/zh/spec/pg_hash/design/#about) · [字典训练](/zh/spec/pg_zlib/design/#dict) |
+| 其他扩展的职责 | 数组逐元素算术、哈希指纹聚合、压缩字典训练、文档归并 | 数组算术归原项目。行指纹与多重集哈希由 pg_hash 另审，两家首版均不交付哈希指纹聚合。`compression.zstd_train_dict` 由压缩扩展规定样本顺序、版本及容量。JSON 拼装用内核，自定义深层求和另按领域定义。[哈希范围](/zh/spec/pg_hash/design/#about) · [字典训练](/zh/spec/pg_compression/design/#dict) |
 | 内核已有或已过时 | range_agg、intagg、pg_bitcount、popcount、argm 的 `anyold` | `range_agg` 在 PG 14 进了内核，`bit_count` 同在 PG 14，`any_value` 在 PG 16。intagg 在 contrib 里标为过时 |
 | 许可不允许移植 | timescaledb_toolkit | Timescale License。蜡烛图可以用 `min_by`、`max_by`、`max`、`min` 四个聚合写出。时间加权平均不在这一轮的范围内，接口稿给它留了位置。其余功能依赖可存储的中间类型 |
 | 设计上不做 | 旧名兼容层、为 PG 15–18 补窗口空值语法、扩展内部落盘的精确分位 | 给出按签名的迁移条件。预算耗尽报 `54000`。有序集分位或原生去重可利用外部排序，仍受磁盘与结果尺寸约束 |
@@ -78,7 +79,7 @@ SQL 扩展 `pg_agg` 在固定 schema `agg` 提供分组与滑动窗口使用的�
 - 内核行为引用 `REL_19_0`。2026-12-01 的上游调查另查 `master` 的固定提交 `cb94cb4`（20devel）和 PG 19 分支点 `9cfd19b`（2026-06-29）。PG 19.0 发布于 2026-11-19。[release-19.sgml:5–10](https://github.com/postgres/postgres/blob/REL_19_0/doc/src/sgml/release-19.sgml#L5-L10)
 - CommitFest 编号 41 至 63 共 23 期的完整列表，按标题筛选后打开约 40 个条目。站内搜索需要登录，没有使用。pgsql-hackers 存档用站内搜索，每个检索词只读了第一页 20 条。
 - DuckDB 2.0、Snowflake 的文档和 Spark 的源码，用来核对 `max_by` 的 NULL 约定。
-- 本页已有性能测量来自 PostgreSQL 18.7（Homebrew），Apple M5 Max，18 核，128 GB 内存，macOS 27.2。PG 15–17、19 和 Linux 的扩展实现性能留待实现后验证。
+- 本页的设计期原型测量来自 PostgreSQL 18.7（Homebrew），Apple M5 Max，18 核，128 GB 内存，macOS 27.2。0.6.0 成品的基准和平台见实现仓库 `pg_agg/ACCEPTANCE.md`，其中窗口门槛使用 M1 和 M3 上的 PG 18.7。
 
 
 ## 用三条查询衡量 {#queries}
@@ -305,7 +306,7 @@ agg.count_distinct(x anyelement)                → bigint
 
 `anyelement` 与 `anycompatible` 是两套互不牵连的多态族，值和键可以是不同类型，键可以传 `ROW(...)`，这一点在 18.7 上用 SQL 函数验证过。`quantile_cont` 和 `median` 有 float8 和 interval 两组重载，与内核的 `percentile_cont` 相同。整数和 numeric 列都解析到 float8 一组，超过 2^53 的整数和超过 15 位有效数字的 numeric 会丢精度。
 
-扩展用 C 和 PGXS 构建，只依赖目标服务器已有组件。`pg_agg.control` 设 `schema = 'agg'`、`relocatable = false`、`trusted = true`，PG 15–19 规划相同公开对象。按 [trusted 安装约定](/zh/spec/extension-design/#installation)检查固定模式、对象归属和数据库 CREATE 权限。无需预加载、钩子或后台进程。
+扩展用 C 和 PGXS 构建，只依赖目标服务器已有组件。`pg_agg.control` 设 `schema = 'agg'`、`relocatable = false`、`trusted = true`，PG 15–19 均安装相同的公开对象。按 [trusted 安装约定](/zh/spec/extension-design/#installation)检查固定模式、对象归属和数据库 CREATE 权限。无需预加载、钩子或后台进程。
 
 ### 四种形态的可组合性 {#forms}
 
@@ -419,6 +420,8 @@ agg.count_distinct(x anyelement)                → bigint
 
 ## 旧扩展的去向 {#legacy}
 
+第 4、5 环与固定旧包逐值比对。`aggs_for_vecs` 1.4.1 的 `hist_2d`、`hist_md` 把第一坐标置于内层连续位置，保留旧布局需交换对应轴并按需裁去越界桶。`aggs_for_arrays` 的二维数组入口有自己的布局，不能套用同一换轴规则。示例的实际桶格、旧 `vec_agg_mean(integer[])` 的声明类型与元素输出见 `pg_agg/ACCEPTANCE.md`。
+
 前 11 行是已打包来源。**整包**要求所有公开签名、返回类型、空值、错误与结果都可迁移；**条件**表示在列明条件下有整包迁移方向；**缺**表示仍有入口、数据语义或兼容证据缺口。下表按“首版 → 六环”计数。最后 7 个来源未打包，另计。
 
 | 来源与对照版本 | 已核对的公开形态 | 首版 → 六环，以及去向 |
@@ -470,7 +473,7 @@ agg.count_distinct(x anyelement)                → bigint
 
 ## 验收 {#acceptance}
 
-2026-12-02 的 PG 18.7 桩记录的是恢复短名前的解析结果。四家共 159 个签名，其中本扩展 83 个。326 种搜索路径 × 3,381 种调用写法得到 1,102,206 次解析，同一写法成功绑定不同对象的次数为 0。一维直方图的 `integer` 桶数命中，`bigint` 得 `42883`；`array_histogram` 的乱序命名参数命中。`median(x=>1)` 分组解析得 `0A000`，加 `OVER ()` 后成功。桩体返回 NULL，以下预算、算法和性能条件仍须用成品验证。原始 `~/tmp/ext-site/review-collection-convergence-codex-20261202/resolution.log` 第 1–12 行。[具体调用](/zh/spec/pg_agg/api/#verified)
+2026-12-02 的 PG 18.7 桩记录的是恢复短名前的解析结果。四家共 159 个签名，其中本扩展 83 个。326 种搜索路径 × 3,381 种调用写法得到 1,102,206 次解析，同一写法成功绑定不同对象的次数为 0。一维直方图的 `integer` 桶数命中，`bigint` 得 `42883`；`array_histogram` 的乱序命名参数命中。`median(x=>1)` 分组解析得 `0A000`，加 `OVER ()` 后成功。桩体返回 NULL。六环成品已按下表通过本地验收，逐环的代码提交、参考实现、平台和实测值见 `pg_agg/ACCEPTANCE.md`。原始 `~/tmp/ext-site/review-collection-convergence-codex-20261202/resolution.log` 第 1–12 行。[具体调用](/zh/spec/pg_agg/api/#verified)
 
 | 项目 | 做法与通过条件 |
 | --- | --- |
@@ -481,7 +484,7 @@ agg.count_distinct(x anyelement)                → bigint
 | 版本与接口 | 第 0 环 6 名 11 签名，第 1 环交付两个取前 n 行的三参重载，六环共 60 名 83 签名。18.7 新桩的解析记录覆盖六环。成品在 PG 15–19 按交付环核对安装、升级与 `pg_upgrade` 后的对象和行为，直方图另验两种方向的 NaN 桶计数及异常结果 |
 | 性能 | 首版按[三条查询](#queries)测二参按键取值的分组、分位与去重的滑动帧和并行分组，发布数据、硬件和原生基线。其余场景检查有无数量级退化。第 1 环另以 `ORDER BY … ASC/DESC LIMIT n` 对照两个三参重载，验收结果顺序、部分合并及堆的预算 |
 | 改写表 | 将已交付入口与固定上游版本按不同 schema 共存检查。逐行核对返回类型、空组、次序、错误与持久依赖。按完整包计数；只有能力去向的条目继续保留旧包 |
-| 各环的闸门 | 每一环开工前备齐[全景规划](#rings)最后一列的东西，并把证据记在本页 |
+| 各环的闸门 | 按[六环清单](#rings)核对该环验收依据，证据随版本记入 `pg_agg/ACCEPTANCE.md` |
 
 ## 历史主稿与现行合同 {#differences}
 
@@ -512,7 +515,7 @@ agg.count_distinct(x anyelement)                → bigint
 
 - 若某个滑动帧场景的正式配对测量低于 2 倍，保留失败记录，在同平台低负载条件下独立复测该场景，登记负载和两轮结果。复测达到门槛可关闭该项；仍低于 2 倍则维持阻塞，重新评估第 0 环的实现成本。
 - 若已发布的 PostgreSQL 新版本提供相应窗口聚合，以同一输入、帧和资源条件重新比较并登记适用版本。
-- 第 4、5 环以实际向量和数组查询及各自原生基线验收。已排定的功能与包迁移等级见[全景规划](#rings)。
+- 第 4、5 环以实际向量和数组查询及各自原生基线验收。`test/form_bench.py` 单独检查 `vec_avg`、`vec_sum`、`array_avg`、`array_median`。其原生耗时除以扩展耗时若小于 0.1，即判为数量级退化。已排定的功能与包迁移等级见[全景规划](#rings)。
 - 对无法改查询的现有应用，记录其依赖的旧 OID、调用和返回类型，作为继续保留旧包的依据。
 
 ## 事实、建议与假设 {#epistemics}
@@ -525,10 +528,10 @@ agg.count_distinct(x anyelement)                → bigint
 - 已按发布 SQL 核对旧聚合的合并函数、并行标记、逆转移，并区分 first_last_agg 标签与 Pigsty 的 DEB。pg_statkit 的迁移口径取自 1.1.0 包 SQL 和 Rust 实现。
 - 新找到的 7 个未打包来源各自定义了哪些聚合。trimmed_aggregates 的 32 个聚合都带合并函数和并行标记。
 - PG 18 起可用 `max(record)`。18.7 的直取与转型试验报错；带列定义的 `unnest(ARRAY[r])` 可提取有类型字段，[见示例](#q-last)。
-- [18.7 原型测量](#queries)记录三个具体入口在所列数据集上的耗时和逐值对照。[新桩](#acceptance)记录 83 个聚合项目签名的解析目标；六环成品的预算、算法和性能尚待验证。
+- [18.7 原型测量](#queries)记录三个具体入口在所列数据集上的耗时和逐值对照。[新桩](#acceptance)记录 83 个聚合项目签名的解析目标；六环成品另验预算、算法、计划和性能，各版本使用自己的测试数据。
 - 无序串接缺少全局排序信息，只合并局部中位数会丢信息，浮点求和不能简单减去移出值。按键前 K 在严格全序下可合并。
 
-以下为 2026-12-02 采用的设计，实际实现另行验收。
+以下为六环实现采用的合同。
 
 - SQL 扩展 `pg_agg`，固定 schema `agg`，第 0 环 6 名 11 签名，六环 60 名 83 签名。
 - 按胜出行保留 NULL 载荷；q 在参与行之间变化报错；空组唯有去重计数为 0。数组标量由第 5 环交付。[接口规则](/zh/spec/pg_agg/api/)
@@ -536,16 +539,16 @@ agg.count_distinct(x anyelement)                → bigint
 - 每状态 `agg.max_state_mem` 默认 `'256MB'`，`PGC_SUSET` 可授 `SET`；可能无界的普通聚合状态使用 `SSPACE = -1`。
 - `array_` 标量统一按执行时预算准入，32 个签名均为 `STABLE STRICT`。并行安全按回调和实现核对。
 
-尚待实现与测量的事项如下。
+复核成品或移至新平台时，按以下条件解释测量。
 
 - 通用类型路径需要在相同负载上重新计时，包括函数管理器调用比较与哈希支持函数后的开销。
 - PG 15–17、19 和 Linux 的查询计划与耗时分别记录，不能用 18.7 macOS 原型数字推算。
 - 滑动帧上的分位和去重是真实需求。目前有三条间接证据：题目给出的场景，同类系统都提供这些函数，目录里有两个各自独立实现的 median 扩展，其中 pg_median_utils 专做滚动中位数。
 - 超过精确二进制表示范围的 `numeric` 会在转成 `float8` 时丢精度。验收采用相同转换后的 `percentile_cont`，记录极端数值与舍入误差。
-- `ROW(...)` 作键的开销可以接受。没有单独测量。
-- 带 `ROW(...)` 键的聚合能做并行的部分聚合。匿名 record 的序列化办法还没有验证，见[合并与逆转移](#composability)。
+- 标量时间键及 `ROW(ts,id)` 的成本分别用 `test/bench.py comparisons` 测量，需保留计划和输入分布。
+- 第 0 环五个开放多态签名标为 `PARALLEL UNSAFE`，六个确定类型的签名标为 `PARALLEL SAFE`。`test/parallel.py` 在实参类型已知的测试聚合上验证具名及嵌套匿名 record 在 worker 与 leader 间传递。判断公开接口是否并行须检查它自己的实际计划。[合并与逆转移](#composability)
 
-## 实现后的复核项 {#open}
+## 版本维护时的复核项 {#open}
 
 | 实现验收项 | 如何核对 |
 | --- | --- |

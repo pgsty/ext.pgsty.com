@@ -47,4 +47,4 @@ FROM payload;
 
 ## 源码版本 {#source}
 
-本手册对应 0.1.0 源码 `22305c5`。函数签名见扩展仓库的 `sql/pg_hash--0.1.0.sql`，PostgreSQL 15–19 的验收记录见同仓库的 `ACCEPTANCE.md`。[中文工程规格](/zh/spec/)
+本手册对应 0.1.0 源码 `22305c5`。函数签名见扩展仓库的 `sql/pg_hash--0.1.0.sql`，PostgreSQL 15–19 的验收记录见同仓库的 `ACCEPTANCE.md`。[中文工程规格](/zh/spec/pg_hash/)

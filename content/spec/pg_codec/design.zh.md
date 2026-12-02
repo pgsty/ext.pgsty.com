@@ -9,11 +9,12 @@ icon: "fa-solid fa-pen-ruler"
 aliases:
   - /spec/pg_base/design/
 draft: true
+spec_status: maintained
 ---
 
 ## 首版范围 {#scope}
 
-Codex，2026 年 12 月 2 日。扩展名为 `pg_codec`，固定模式为 `codec`。八项能力沿用 Ron 确认的第三轮范围。原目录的 45 行是分批研究清单，其中首批 8 行、二批 25 行、待证 12 行。规范产出、宽容读取和检查规范文本共用同一套格式定义。[第三轮决定](/zh/spec/pg_base/review-claude/#r3) · [共同 SQL 契约](/zh/spec/extension-design/#sql)
+Codex，2026 年 12 月 2 日。扩展名为 `pg_codec`，固定模式为 `codec`。八项能力沿用 Ron 确认的第三轮范围。原目录的 45 行是分批研究清单，其中首批 8 行、二批 25 行、待证 12 行。规范产出、宽容读取和检查规范文本共用同一套格式定义。[第三轮决定](/zh/spec/archive/pg_base/review-claude/#r3) · [共同 SQL 契约](/zh/spec/extension-design/#sql)
 
 | 首批能力 | 对端或核对方法 |
 | --- | --- |
@@ -78,9 +79,9 @@ PG 15–19 的 SQL 对象相同。全表均为 `PARALLEL SAFE`、`LEAKPROOF=fals
 | 已打包旧扩展 | 可改写的调用 | 继续供应旧包的原因 |
 | --- | --- | --- |
 | pg_base58 0.0.1 | `base58_encode(input => b)`、`base58_decode(input => s)` 改为 `codec.encode(data => b, format => 'base58')`、`codec.decode(s => s, format => 'base58')`。空、NULL、前导零与 Bitcoin 字母表逐项验 | 两个旧入口均 STRICT。坏字符在旧 Rust 代码进入 `expect`，按固定 pgrx 源码映射为 `XX000`，新为 `22023`。依赖旧 SQLSTATE 的异常处理要改 |
-| base36 1.1.1 | 旧整数显示/读取按字母表改用 `codec.int_encode(n,36)`、`codec.int_decode(s,36)` | 两个磁盘类型及其转换、排序、索引继续依赖旧包 |
-| base62 0.0.1 | `bigbase62_encode(n)` 对非负 n 可改为 `codec.int_encode(n,62)` | 旧函数对 −1 得 NULL、−62 得 `0`；三个磁盘类型及其算子类也要保留 |
-| url_encode 1.2.5 | `url_encode(s)` 对 UTF-8 组件用 `codec.percent_encode(s,'component')`；`url_decode(s)` 只对符合本页输入域的值改用对应读法 | 整串 `uri_encode/uri_decode` 放行保留字符；旧 `%uXXXX`、裸加号、NUL 截断等行为有差异 |
+| base36 1.1.1（`9d85db0f8ac3933fd31a3a0f25f76a86e2fa5469`） | 旧整数显示/读取按字母表改用 `codec.int_encode(n,36)`、`codec.int_decode(s,36)` | 两个磁盘类型及其转换、排序、索引继续依赖旧包 |
+| base62 0.0.1（`59a27bc05043a9cacc2662cfc22940b978538631`） | `bigbase62_encode(n)` 对非负 n 可改为 `codec.int_encode(n,62)` | 旧函数对 −1 得 NULL、−62 得 `0`；三个磁盘类型及其算子类也要保留 |
+| url_encode 源包 1.2.5，SQL 扩展版本 1.2 | `url_encode(s)` 对 UTF-8 组件用 `codec.percent_encode(s,'component')`；`url_decode(s)` 只对符合本页输入域的值改用对应读法 | 整串 `uri_encode/uri_decode` 放行保留字符；旧 `%uXXXX` 和裸加号的语义有差异。旧 `url_decode` 读 `a%00b` 的服务端 `textsend` 为 `610062`，psql 文本显示为 `a`。新文本入口报 `22021`，字节入口完整保留 `610062` |
 | pg_hashids 1.3 | 已发链接继续用旧库、原盐、字母表、最短长度和号码顺序；也可先物化旧码与编号的映射 | 20 个签名含 int4、bigint、bigint[] 结果。Hashids 列为二批首项，须以固定旧版本逐个差分。Sqids 使用另一算法 |
 
 首版五包中一个可按条件迁移，另四个有功能缺口。未打包的 `pg_sqids` 可把 `sqids_encode(1,2,3)` 改为 `codec.sqids_encode(ARRAY[1,2,3]::bigint[])`，不计入五包。[pg_base58 源码](https://github.com/Fell-x27/pg_base58/blob/0acd4422f4dc862eb0f691605a93fbef248cdfc3/src/lib.rs#L6-L14) · [pgrx 的 panic 映射](https://github.com/pgcentralfoundation/pgrx/blob/357d7580436f0b637d81741aa68fdb1a4c3d394d/pgrx-pg-sys/src/submodules/panic.rs#L865-L890) · [URL 安装 SQL](https://github.com/okbob/url_encode/blob/49e0fcca86a2d98589bfaf78c0d5971acc236c4c/sql/url_encode--1.2.sql) · [Hashids 安装 SQL](https://github.com/iCyberon/pg_hashids/blob/cd0e1b31d52b394a0df64079406a14a4f7387cd6/pg_hashids--1.3.sql)
@@ -99,12 +100,12 @@ PG 15–19 的 SQL 对象相同。全表均为 `PARALLEL SAFE`、`LEAKPROOF=fals
 | `codec.percent_encode(' +~*','form')` / 同输入 `'component'` | `+%2B%7E*` / `%20%2B~%2A` |
 | `codec.sqids_encode(ARRAY[1,2,3]::bigint[])` / `codec.sqids_decode('86Rf07')` | `86Rf07` / `{1,2,3}` |
 
-按上述固定提交运行 Sqids，单个 1000 写作 `pnd`。[早期评审](/zh/spec/pg_base/review-claude/#q4-boundary)中的 `gN3`、`jNl`、`kNE` 可由旧 pg_hashids 1.3 自带的 C 算法以默认盐对 1000、1001、1002 分别复现。迁移测试须同时保留这两组向量，避免已有链接被新算法解释。[Sqids 固定实现](https://github.com/sqids/sqids-spec/blob/49b8ad8ea0725ee79c374ceb098cf100b52b0ec5/src/index.ts) · [pg_hashids 固定实现](https://github.com/iCyberon/pg_hashids/blob/cd0e1b31d52b394a0df64079406a14a4f7387cd6/hashids.c)
+按上述固定提交运行 Sqids，单个 1000 写作 `pnd`。[早期评审](/zh/spec/archive/pg_base/review-claude/#q4-boundary)中的 `gN3`、`jNl`、`kNE` 可由旧 pg_hashids 1.3 自带的 C 算法以默认盐对 1000、1001、1002 分别复现。迁移测试须同时保留这两组向量，避免已有链接被新算法解释。[Sqids 固定实现](https://github.com/sqids/sqids-spec/blob/49b8ad8ea0725ee79c374ceb098cf100b52b0ec5/src/index.ts) · [pg_hashids 固定实现](https://github.com/iCyberon/pg_hashids/blob/cd0e1b31d52b394a0df64079406a14a4f7387cd6/hashids.c)
 
 ## 资源与边界 {#non-goals}
 
 首版无自定义 GUC、额外链接库或预加载。按 PG 的单值大小限制预检输出与分配，长循环检查中断。保持固定的字母表、词表和算法版本才能重算已存表示。独立校验位归哈希；带校验的地址格式在编码二批验收。标识生成、UUID v3/v5、通用 CBOR/MessagePack、有损字符清洗均在本页范围外。[合集边界](/zh/spec/extension-design/#roadmap)
 
-## 尚待实装验证 {#open}
+## 验收与维护 {#open}
 
-用成品在 PG 15–19 逐项跑向量和每个公开签名，覆盖 UTF8、LATIN1、SQL_ASCII、非确定性 ICU 排序、整数两端、填充边界和超大输入。PG 18.7 已核对旧命名下的 11 个桩签名、MIME 折行、LATIN1 与 SQL_ASCII 的内核转码路径，以及非确定性 ICU 下的文本比较。LATIN1 中 é 的 UTF-8 字节为 c3a9，转入无法表示的“猫”时报 `22P05`；不区分大小写的 ICU 将 `AB`、`ab` 判等，`COLLATE "C"` 可区分。新旧动态库的同库差分和发布平台验收仍待实现。
+`pg_codec/ACCEPTANCE.md` 按平台记录 11 个签名、公开向量、UTF8 / LATIN1 / SQL_ASCII、持久依赖与旧包差分。字符集与旧包分别由 `test/charsets.sh`、`test/legacy_sql.sh` 复核。非确定性 ICU 的验收使用 `CREATE COLLATION codec_ci (provider = icu, locale = 'und-u-ks-level2', deterministic = false)`，将其指定为业务列的排序规则。检查该列的 SQL 等值将 `AB` 与 `ab` 判为相等，严格 hex 谓词只接受规范小写。`CREATE DATABASE` 没有 `DETERMINISTIC` 选项。2026-12-02 Debian 13 arm64 的 PG 15–19 逐版通过该列测试、百分号 NUL 边界和合集调用。改动解码器、字母表或字符集处理后重跑 `make acceptance`。[CREATE COLLATION](https://www.postgresql.org/docs/19/sql-createcollation.html) · [CREATE DATABASE](https://www.postgresql.org/docs/19/sql-createdatabase.html)

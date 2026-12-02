@@ -7,11 +7,12 @@ description: "pg_hash 在固定的 hash 模式中提供哈希、校验和、消�
 date: 2026-12-02T00:00:00+08:00
 author: "Codex"
 draft: true
+spec_status: maintained
 ---
 
 ## 范围与状态 {#about}
 
-本文是 `pg_hash` 的有效接口草案。2026-12-01 初稿由 Claude 撰写，2026-12-02 由 Codex 按合集迁移审查修订。@Ron 确认收录 hashlib 历史算法、取消其旧 SQL 名，保留跳跃一致性分桶和文本的数据库编码语义。FarmHash 由设计者选定冻结的 Fingerprint64。首版用 C / PGXS 实现，SQL 扩展名为 `pg_hash`，control 固定 `schema = 'hash'`、`relocatable = false`，目标为 PG 15–19 同一份 SQL 对象清单。`trusted = true` 以安装及升级脚本通过审查为发布前提。[设计沿革](/zh/spec/pg_hash/review-claude/) · [共同设计约定](/zh/spec/extension-design/)
+本文维护 `pg_hash` 0.1.0 的 25 个名称与 57 个签名。2026-12-01 初稿由 Claude 撰写，2026-12-02 由 Codex 按合集迁移审查修订。@Ron 确认收录 hashlib 历史算法、取消其旧 SQL 名，保留跳跃一致性分桶和文本的数据库编码语义。FarmHash 由设计者选定冻结的 Fingerprint64。首版用 C / PGXS 实现，SQL 扩展名为 `pg_hash`，control 固定 `schema = 'hash'`、`relocatable = false`，目标为 PG 15–19 同一份 SQL 对象清单。`trusted = true` 以安装及升级脚本通过审查为发布前提。[设计沿革](/zh/spec/archive/pg_hash/review-claude/) · [共同设计约定](/zh/spec/extension-design/)
 
 调用者用限定名指定算法及输入类型。例如，下面两条查询在五个目标大版本上都采用同一写法，输入均为 ASCII 字节 `123456789`。
 
@@ -271,7 +272,7 @@ FROM chunks;
 
 1. 在 PG 15–19 比对安装成员、参数名、参数类型、返回类型、缺省表达式和函数属性。以业务角色检查固定模式的 `USAGE` 和函数 `EXECUTE`，覆盖未定类型字面量、绑定参数、命名调用和显式 NULL。核对 `hash.crc` 与内核 CRC 的限定调用和输入类型。
 2. 对照上述向量，分别验证 UTF8 与非 UTF8 库的文本输入、跨库显式编码和长 `bytea`。将逐算法结果、CRC 目录和普通执行与并行执行的结果逐值比较。
-3. 在目标小端架构按[两份迁移表](#migration)核对 19 + 10 个旧签名。保存值、类型、错误及持久化依赖的差分结果，验证备份恢复。此版草案已有固定源码和改写表达式，旧包的实际下架以这些验收结果为准；性能数据待实现后取得。
+3. 在目标小端架构按[两份迁移表](#migration)核对 19 + 10 个旧签名。保存值、类型、错误及持久化依赖的差分结果，验证备份恢复。`pg_hash/ACCEPTANCE.md` 已记录 112 个 CRC 模型、29 条改写、70 个 Linux 组合与 Homebrew 的逐值核验，另列特定主机的吞吐及内存基线。原矩阵的 x86_64 使用模拟器。大端历史值及物理 x86_64 的性能需单独取证。首次公开发行与旧包供应另行决定。
 4. SipHash-1-3、SipHash 的 128 位输出、Murmur3 x86_128、独立校验位或通用 CityHash 如需立项，应提供具体调用方与固定向量。它们不计入首版清单。
 
 [core-crc]: https://github.com/postgres/postgres/blob/5c839a2a08b9b87a349be97371fac6c5a2873b10/src/include/catalog/pg_proc.dat#L8056-L8061

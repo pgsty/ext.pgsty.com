@@ -347,34 +347,6 @@ languages:
           icon: fa-solid fa-language
         pageRef: "/spec/opencc"
         parent: spec
-      - identifier: spec-pg-zlib
-        name: pg_compression
-        weight: 40
-        params:
-          icon: fa-solid fa-file-zipper
-        pageRef: "/spec/pg_zlib"
-        parent: spec
-      - identifier: spec-pg-base
-        name: pg_codec
-        weight: 50
-        params:
-          icon: fa-solid fa-font
-        pageRef: "/spec/pg_base"
-        parent: spec
-      - identifier: spec-pg-hash
-        name: pg_hash
-        weight: 60
-        params:
-          icon: fa-solid fa-fingerprint
-        pageRef: "/spec/pg_hash"
-        parent: spec
-      - identifier: spec-pg-agg
-        name: pg_agg
-        weight: 80
-        params:
-          icon: fa-solid fa-calculator
-        pageRef: "/spec/pg_agg"
-        parent: spec
       - identifier: docs-acdat
         name: acdat
         weight: 10
