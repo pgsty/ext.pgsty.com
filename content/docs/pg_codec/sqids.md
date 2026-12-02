@@ -20,6 +20,8 @@ SELECT codec.sqids_encode(ARRAY[1,2,3]::bigint[]) AS code,
 
 The default alphabet is a–z, A–Z, 0–9. A custom alphabet takes 3–94 distinct printable non-space ASCII characters. Select a minimum length from 0 to 255. The built-in blocklist has 560 entries. A one-dimensional text array replaces it and an empty array disables filtering. Supply nonnegative numbers with no NULL elements. An empty input array maps to the empty string and back.
 
+In UTF8 and SQL_ASCII databases the custom words `7CdK` and `7Cdk` are equivalent. Either one makes `[7,0]` encode as `1r7c`. SQL_ASCII recognizes the UTF-8 bytes of the Kelvin sign. Words containing invalid bytes or other characters outside the configured alphabet are ignored. [Migrating early SQL_ASCII databases](../migration/#early-sql-ascii)
+
 ## Recognize the code your writer would issue {#canonical}
 
 ```sql

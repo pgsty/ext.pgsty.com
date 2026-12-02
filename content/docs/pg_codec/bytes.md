@@ -49,6 +49,8 @@ MY====== | co | 112
 
 Base58 accepts `bitcoin`, `flickr`, `ripple` or exactly 58 distinct printable non-space ASCII characters. Choose the same alphabet at both ends. Empty bytes encode to empty text. Base58 input accepts only members of the selected alphabet.
 
+Use Base58 for short identifiers. Conversion time grows roughly quadratically with the length of the significant payload. For bulk binary data, choose Base64 when the protocol permits it.
+
 ## Validate the spelling as well as the bytes {#strict}
 
 ```sql

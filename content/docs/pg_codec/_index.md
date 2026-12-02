@@ -48,4 +48,4 @@ When replacing older encoding extensions or keeping historical links, follow [mi
 
 ## Source version {#source}
 
-This manual follows the 0.1.0 source at `ab9efeb`. The installed signatures are defined in `sql/pg_codec--0.1.0.sql`. The repository’s `ACCEPTANCE.md` records the extension tests for PostgreSQL 15–19.
+This manual follows the 0.1.0 source at `1ff3042`. The installed signatures are defined in `sql/pg_codec--0.1.0.sql`. The repository’s `ACCEPTANCE.md` records the extension tests for PostgreSQL 15–19.

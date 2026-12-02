@@ -20,6 +20,8 @@ SELECT codec.sqids_encode(ARRAY[1,2,3]::bigint[]) AS code,
 
 默认字母表依次是 a–z、A–Z、0–9，自定义可选 3–94 个互异的可打印非空格 ASCII 字符。最短长度为 0–255。默认屏蔽词表有 560 项，可传入无 NULL 元素的一维文本数组替换，传空数组则关闭过滤。待编码的一维整数数组只收非负数且不能含 NULL，空数组与空串互转。
 
+在 UTF8 和 SQL_ASCII 库中，自定义词 `7CdK` 与 `7Cdk` 等效，`[7,0]` 均写为 `1r7c`。SQL_ASCII 按 UTF-8 字节识别 Kelvin 符号；含其余表外字符或无效字节的整词会被忽略。[早期 SQL_ASCII 开发库迁移](../migration/#early-sql-ascii)
+
 ## 判断短码是否由本套配置发出 {#canonical}
 
 ```sql

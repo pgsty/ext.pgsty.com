@@ -27,7 +27,7 @@ SELECT codec.encode(decode('0001', 'hex'), 'base58') AS old_base58,
 
 ## Keep historical Hashids resolvable {#links}
 
-An existing Hashids deployment may use a salt, an alphabet and a minimum length. Keep those settings and the old decoder, or store a mapping from old strings to their underlying numeric IDs. Issue Sqids under a distinguishable URL or version. In the migration fixture, Hashids emits gN3 for 1000 and default Sqids emits pnd.
+An existing Hashids deployment may use a salt, an alphabet and a minimum length. Keep those settings and the old decoder, or store a mapping from old strings to their underlying numeric IDs. Issue Sqids under a distinguishable URL or version. In the migration fixture, Hashids emits `gN3` for 1000 and default Sqids emits `pnd`. Default Sqids successfully decodes `gN3` as 1959. Select the decoder by route or version before decoding.
 
 ```sql
 SELECT codec.sqids_encode(ARRAY[1000]::bigint[]) AS new_code,
@@ -39,3 +39,7 @@ pnd | {1000}
 ```
 
 Compare representative old rows, including NULL, empty values, leading zeros and published links, before changing persisted expressions. The source checkout includes fixtures for all five older extensions and a dump/restore comparison in `test/legacy_sql.sh`. [Sqids use and configuration](../sqids/)
+
+## Preserve Sqids issued by early SQL_ASCII builds {#early-sql-ascii}
+
+Early development builds ignored custom blocklist words containing non-ASCII bytes in SQL_ASCII databases. If your list contains the Kelvin sign `K` and you have issued links, save the original settings and materialize a mapping of issued strings to IDs on a copy using the old binary before replacing it. To retain the old writer, remove whole words containing non-ASCII bytes from its custom list. Pass an explicit empty array if all words are removed. Verify stored generated values and expression-index lookups by issued code both before and after restoring the copy. The default list and all-ASCII configurations preserve their previously issued codes.
