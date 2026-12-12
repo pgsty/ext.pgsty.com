@@ -2,7 +2,7 @@
 
 ## 1. Mission
 
-Maintain the bilingual first-party extension documentation at https://ext.pgsty.com/. The SQL names acdat, pgs3 and opencc determine the URL. The last project lives in pgsty/pg_opencc. The Vchord and Mooncake series have independent sites. This site uses Hugo Extended 0.168.0 or newer, Go 1.27.4 and OINK v1.8.0.
+Maintain the bilingual first-party extension documentation at https://ext.pgsty.com/. The SQL names acdat, pgs3 and opencc determine the URL. The last project lives in pgsty/pg_opencc. The Vchord and Mooncake series have independent sites. This site uses Hugo Extended 0.168.0 or newer, Go 1.27.4 and OINK v1.9.1.
 
 ## 2. Hard Rules
 
